@@ -49,9 +49,14 @@ class PaperParser:
             raise Exception(f"Error extracting first page: {str(e)}")
     
     def get_paper_info(self) -> Dict:
-        """Get basic paper information"""
+        # Make sure metadata is populated
+        if not self.metadata:
+            self.get_metadata()
+        
         return {
             "file_name": self.pdf_path.split("/")[-1],
-            "metadata": self.metadata,
+            "metadata": {
+                "total_pages": self.metadata.get("total_pages", 0)
+            },
             "preview": self.extract_first_page()[:500] + "..."
         }

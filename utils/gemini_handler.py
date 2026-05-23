@@ -6,6 +6,7 @@ import google.generativeai as genai
 from typing import Optional
 import os
 from dotenv import load_dotenv
+from config import GEMINI_MODEL
 
 load_dotenv()
 
@@ -18,8 +19,29 @@ class GeminiHandler:
         if not self.api_key:
             raise ValueError("GEMINI_API_KEY not found in environment variables")
         
-        genai.configure(api_key=self.api_key)
-        self.model = genai.GenerativeModel('gemini-pro')
+        # Get model from config or env
+        model_name = os.getenv("GEMINI_MODEL", GEMINI_MODEL)
+        fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-2.5-flash-lite")
+        
+        try:
+            genai.configure(api_key=self.api_key)
+        except Exception as e:
+            raise Exception(f"Failed to configure Gemini client: {str(e)}")
+        
+        # Try preferred model, fallback if needed
+        self.model = None
+        for model_name_try in [model_name, fallback_model]:
+            try:
+                self.model = genai.GenerativeModel(model_name_try)
+                print(f"✅ Using model: {model_name_try}")
+                break
+            except Exception as e:
+                print(f"⚠️ Model {model_name_try} not available: {str(e)}")
+                continue
+        
+        if self.model is None:
+            raise Exception(f"Failed to instantiate any Gemini model. Tried: {model_name}, {fallback_model}")
+        
         self.chat_history = []
     
     def build_prompt(
@@ -45,7 +67,7 @@ class GeminiHandler:
         prompt = f"""You are an expert academic paper analyst assistant.
 
 PAPER CONTENT:
-{paper_content[:3000]}  # Limit context to avoid token limits
+{paper_content[:3000]}
 
 USER QUESTION: {user_question}
 
@@ -74,7 +96,7 @@ Please provide your response:"""
             prompt = self.build_prompt(paper_content, question, explanation_level, depth)
             response = self.model.generate_content(prompt)
             
-            # Store in chat history for context
+            # Store in chat history
             self.chat_history.append({
                 "question": question,
                 "response": response.text,

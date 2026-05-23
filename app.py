@@ -288,12 +288,16 @@ with tab3:
     
     with col1:
         st.markdown("**File Details:**")
-        st.write(f"- **Filename:** {st.session_state.paper_info['file_name']}")
-        st.write(f"- **Total Pages:** {st.session_state.paper_info['metadata']['total_pages']}")
+        st.write(f"- **Filename:** {st.session_state.paper_info.get('file_name', 'N/A')}")
+        
+        # Safe access to total_pages
+        total_pages = st.session_state.paper_info.get('metadata', {}).get('total_pages', 'N/A')
+        st.write(f"- **Total Pages:** {total_pages}")
     
     with col2:
         st.markdown("**Paper Preview (First Page):**")
-        st.text_area("", value=st.session_state.paper_info['preview'], height=200, disabled=True)
+        preview_text = st.session_state.paper_info.get('preview', 'No preview available')
+        st.text_area("", value=preview_text, height=200, disabled=True)
 
 # ============================================================================
 # FOOTER

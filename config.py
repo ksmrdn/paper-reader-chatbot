@@ -32,9 +32,8 @@ DEPTH_LEVELS = {
 }
 
 # Gemini API Configuration
-GEMINI_MODEL = "gemini-pro"
-MAX_TOKENS = 2048
-TEMPERATURE = 0.7
+GEMINI_MODEL = "gemini-2.5-flash-lite"
+TEMPERATURE = 0.5
 
 # Paper Parser Configuration
 PDF_SECTIONS = ["abstract", "introduction", "methodology", "findings", "conclusion", "references"]
