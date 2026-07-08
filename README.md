@@ -1,4 +1,4 @@
-# 📄 Paper Reader Chatbot
+# 📄 AI Research Assistant for Academic Papers
 
 An intelligent AI-powered chatbot that helps you understand academic papers through interactive Q&A sessions. Simply upload a PDF paper and ask questions about its content!
 
