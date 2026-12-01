@@ -20,7 +20,7 @@ class PaperParser:
             with pdfplumber.open(self.pdf_path) as pdf:
                 text = ""
                 for page in pdf.pages:
-                    text += page.extract_text() + "\n"
+                    text += (page.extract_text() or "") + "\n"  # None on image-only pages
                 self.raw_text = text
                 return text
         except Exception as e:
@@ -43,7 +43,7 @@ class PaperParser:
         try:
             with pdfplumber.open(self.pdf_path) as pdf:
                 if len(pdf.pages) > 0:
-                    return pdf.pages[0].extract_text()
+                    return pdf.pages[0].extract_text() or ""
                 return ""
         except Exception as e:
             raise Exception(f"Error extracting first page: {str(e)}")

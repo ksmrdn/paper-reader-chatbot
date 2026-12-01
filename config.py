@@ -33,7 +33,28 @@ DEPTH_LEVELS = {
 
 # Gemini API Configuration
 GEMINI_MODEL = "gemini-2.5-flash-lite"
-TEMPERATURE = 0.5
+TEMPERATURE = 0.2  # low: answers should stay close to the retrieved context
 
-# Paper Parser Configuration
-PDF_SECTIONS = ["abstract", "introduction", "methodology", "findings", "conclusion", "references"]
+# RAG: Embedding
+# Preference order only; the actual model is verified at runtime with
+# genai.list_models() (must support embedContent). Override with env EMBEDDING_MODEL.
+EMBEDDING_MODEL_PREFERENCE = ["models/gemini-embedding-2", "models/gemini-embedding-001"]
+
+# RAG: Chunking (characters, not tokens; ~1000 chars ≈ 200-250 English tokens)
+CHUNK_MAX_CHARS = 1000
+CHUNK_OVERLAP_RATIO = 0.15
+
+# RAG: Retrieval
+RETRIEVAL_TOP_K = 5
+# Refuse before calling the LLM if the best chunk scores below this.
+# Calibrated with calibrate_threshold.py (separate from the eval set) for
+# models/gemini-embedding-2 on the IEEE paper, 16 questions:
+#   in-scope top1 min 0.677 | off-topic max 0.553 | same-domain unanswerable 0.607-0.736
+# Set below the gap midpoint (0.615): a wrong refusal cannot be recovered, a wrong
+# pass can still be caught by the LLM's found=false. Re-calibrate if the model changes.
+RETRIEVAL_MIN_SCORE = 0.60
+
+# Prompting
+HISTORY_TURNS = 3              # past Q&A turns included in the prompt
+SUMMARY_MAX_CHARS = 120_000    # summary sends the whole paper (not RAG), capped
+BASELINE_CONTEXT_CHARS = 3000  # old behaviour (paper_content[:3000]), kept for eval

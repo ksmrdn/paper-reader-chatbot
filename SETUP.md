@@ -1,168 +1,95 @@
-# 🚀 Setup Guide - Paper Reader Chatbot
+# Setup Guide - Paper Reader Chatbot
 
-## Step-by-Step Setup Instructions
+For what the app does and how it is evaluated, see [README.md](README.md).
 
-### Step 1: Get Your Gemini API Key
+## 1. Get a Gemini API key
 
-1. Go to [Google AI Studio](https://makersuite.google.com/app/apikey)
-2. Sign in with your Google account
-3. Click **"Get API Key"** button
-4. Click **"Create API Key in new project"**
-5. Copy the generated API key
-6. Keep this key safe - don't share it!
+1. Open [Google AI Studio](https://aistudio.google.com/app/apikey) and sign in.
+2. Create an API key and copy it.
+3. Keep it private. If billing is enabled on its project, anyone holding the key can create charges.
 
-### Step 2: Clone or Download the Repository
+**Free-tier limits matter for this project.** Observed on 2026-12-01:
+
+| Model | Limit |
+|---|---|
+| `gemini-2.5-flash-lite` (generation) | 20 requests per day, reset at midnight Pacific time (15:00 WIB) |
+| `gemini-embedding-2` | 100 embed requests per minute; each text in a batch counts as one request |
+
+What this means in practice:
+
+- Indexing one paper uses about one embed request per chunk (44 for the 8-page test paper).
+- Questions refused by the score gate cost no generation request.
+- `eval.py` uses at most 14 generation requests and is checkpointed, so it can be resumed after a quota stop.
+- Check your current limits in AI Studio, since they can change.
+
+## 2. Create the environment
+
+Tested with Python 3.12.
 
 ```bash
-# If you have git installed
 git clone https://github.com/ksmrdn/paper-reader-chatbot.git
 cd paper-reader-chatbot
 
-# Or download as ZIP and extract
-```
-
-### Step 3: Setup Python Environment
-
-```bash
-# Check Python version (should be 3.8 or higher)
-python --version
-
-# Create virtual environment
 python -m venv venv
-
-# Activate virtual environment
-# On Linux/Mac:
-source venv/bin/activate
-
-# On Windows:
-venv\Scripts\activate
-```
-
-### Step 4: Install Dependencies
-
-```bash
-# Upgrade pip
-pip install --upgrade pip
-
-# Install all required packages
+source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### Step 5: Configure Environment Variables
+Dependencies: streamlit, google-generativeai 0.3.0, pdfplumber, python-dotenv, numpy, pydantic.
+No vector database is needed.
+
+## 3. Configure `.env`
 
 ```bash
-# Copy the example file
 cp .env.example .env
-
-# Open .env file and add your Gemini API Key
-# .env file should look like:
-# GEMINI_API_KEY=your_actual_api_key_here
+# edit .env: GEMINI_API_KEY=your_key_here   (no quotes)
 ```
 
-### Step 6: Run the Application
+Optional overrides:
+
+- `GEMINI_MODEL`: defaults to `gemini-2.5-flash-lite`.
+- `EMBEDDING_MODEL`: must support `embedContent`. If unset, the first available model
+  from `config.EMBEDDING_MODEL_PREFERENCE` is chosen via `genai.list_models()`.
+
+`.env` is git-ignored. Never commit it.
+
+## 4. Check that the pipeline works
+
+Run from the project root.
 
 ```bash
-# Make sure virtual environment is still activated
+# Index a paper and print chunk stats (uses embed quota, no generation quota)
+venv/bin/python -m utils.rag path/to/paper.pdf
+
+# Retrieval-only evaluation on the test paper (0 generation requests)
+venv/bin/python eval.py --retrieval-only
+```
+
+## 5. Run the app
+
+```bash
 streamlit run app.py
 ```
 
-The app will open in your browser at `http://localhost:8501`
+Open `http://localhost:8501`.
 
----
+1. Upload a PDF in the sidebar. It is indexed once; uploading a different PDF resets the chat.
+2. Ask a question in the Chat tab. Each answer shows:
+   - its page citations, or "Not found in the paper", or "Refused before calling the LLM";
+   - a "Retrieved chunks" panel with the score of each chunk.
+3. The Summary tab sends the whole paper (not retrieval), so it is one generation request.
 
-## ✅ Verification Checklist
+Uploaded PDFs are written to the system temp folder and deleted after indexing. Nothing is
+saved in the project folder.
 
-Before using the chatbot, verify:
+## Troubleshooting
 
-- [ ] Python 3.8+ is installed
-- [ ] Virtual environment is created
-- [ ] All dependencies installed (`pip list` shows streamlit, google-generativeai, etc.)
-- [ ] `.env` file exists with valid `GEMINI_API_KEY`
-- [ ] Streamlit runs without errors
-- [ ] Browser opens to `http://localhost:8501`
-- [ ] Sidebar shows "Upload your PDF paper" section
-
----
-
-## 🔧 Troubleshooting Setup
-
-### Issue: "Python not found"
-**Solution:**
-- Install Python from [python.org](https://www.python.org)
-- Add Python to system PATH
-- Restart terminal/command prompt
-
-### Issue: "pip: command not found"
-**Solution:**
-- Ensure Python is installed correctly
-- Try: `python -m pip --version`
-- Update pip: `python -m pip install --upgrade pip`
-
-### Issue: "streamlit: command not found"
-**Solution:**
-```bash
-# Make sure virtual environment is activated
-# Then reinstall:
-pip install streamlit
-```
-
-### Issue: "GEMINI_API_KEY not found"
-**Solution:**
-- Check `.env` file exists in project root
-- Verify the key format: `GEMINI_API_KEY=your_key_here` (no quotes)
-- Restart the app: `streamlit run app.py`
-
-### Issue: "ModuleNotFoundError"
-**Solution:**
-```bash
-# Ensure virtual environment is activated
-# Reinstall all dependencies
-pip install -r requirements.txt --force-reinstall
-```
-
----
-
-## 📱 First Time Usage
-
-1. **Start the app**: `streamlit run app.py`
-2. **Upload a sample paper**: Use any PDF research paper
-3. **Set parameters**: 
-   - Try "Beginner" level first
-   - Try "Quick Summary" depth first
-4. **Ask a simple question**: "What is this paper about?"
-5. **Generate summary**: Click "Generate Summary" tab
-6. **Explore**: Try different parameters and questions
-
----
-
-## 🌐 Internet Connection
-
-The app requires internet connection for:
-- Google Gemini API calls
-- Downloading dependencies (first time only)
-
----
-
-## 🎯 Next Steps After Setup
-
-1. Read the main [README.md](README.md)
-2. Check out [example use cases](README.md#-example-use-cases)
-3. Try different explanation levels
-4. Experiment with different papers
-5. Customize parameters as needed
-
----
-
-## 📞 Getting Help
-
-If you encounter issues:
-
-1. Check this troubleshooting guide
-2. Review error messages in terminal
-3. Check `.env` file configuration
-4. Verify API key validity
-5. Restart the application
-
----
-
-**You're all set! 🎉 Start asking questions about your papers!**
+| Symptom | Cause / fix |
+|---|---|
+| `GEMINI_API_KEY not found` | `.env` missing or not in the project root; format `GEMINI_API_KEY=...` without quotes |
+| `429 ... PerDay` | Daily free-tier generation quota used up; wait for the reset (15:00 WIB) or enable billing |
+| `429 ... per minute` on upload | Embedding rate limit; wait about a minute and upload again |
+| `No model with embedContent is available` | The key cannot use any embedding model; check the key or project in AI Studio |
+| `No extractable text in PDF` | Scanned or image-only PDF; it needs OCR, which is not supported |
+| Every question is refused | A different embedding model gives a different score scale. Re-run `calibrate_threshold.py` and update `RETRIEVAL_MIN_SCORE` in `config.py` |
+| Stale results after changing chunking code | Delete `.cache/` (index cache and eval checkpoints) |

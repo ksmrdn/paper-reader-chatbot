@@ -3,10 +3,12 @@ Paper Reader Chatbot - Main Streamlit Application
 A chatbot that helps users understand academic papers through intelligent Q&A
 """
 
-import streamlit as st
 import os
-from utils.pdf_parser import PaperParser
+import tempfile
+
+import streamlit as st
 from utils.gemini_handler import GeminiHandler
+from utils.rag import build_index_from_pages, extract_pages
 from config import EXPLANATION_LEVELS, DEPTH_LEVELS, LANGUAGE_STYLE, FOCUS_AREA
 from dotenv import load_dotenv
 
@@ -52,14 +54,23 @@ st.markdown("""
 # SESSION STATE INITIALIZATION
 # ============================================================================
 
-if "paper_loaded" not in st.session_state:
+def reset_paper_state():
+    """Clear everything tied to a specific PDF (called when a new PDF is uploaded)."""
     st.session_state.paper_loaded = False
-    st.session_state.paper_content = ""
+    st.session_state.file_key = None
+    st.session_state.pages = []
+    st.session_state.index = None
     st.session_state.paper_info = {}
+    st.session_state.chat_messages = []
+    if st.session_state.get("gemini_handler"):
+        st.session_state.gemini_handler.clear_chat_history()
+
+
+if "paper_loaded" not in st.session_state:
+    st.session_state.gemini_handler = None
     st.session_state.explanation_level = "intermediate"
     st.session_state.depth = "detailed_analysis"
-    st.session_state.chat_messages = []
-    st.session_state.gemini_handler = None
+    reset_paper_state()
 
 # ============================================================================
 # HEADER
@@ -88,29 +99,39 @@ with st.sidebar:
     )
     
     if uploaded_file is not None:
-        # Save uploaded file temporarily
-        temp_pdf_path = f"temp_{uploaded_file.name}"
-        with open(temp_pdf_path, "wb") as f:
-            f.write(uploaded_file.getbuffer())
-        
-        # Process PDF
-        if not st.session_state.paper_loaded:
-            with st.spinner("🔄 Processing PDF..."):
+        file_key = f"{uploaded_file.name}:{uploaded_file.size}"
+        # A different PDF than the one indexed -> reset state and re-index.
+        if st.session_state.file_key != file_key:
+            reset_paper_state()
+            with st.spinner("🔄 Reading and indexing PDF..."):
+                tmp_path = None
                 try:
-                    # Parse PDF
-                    parser = PaperParser(temp_pdf_path)
-                    st.session_state.paper_content = parser.extract_text()
-                    st.session_state.paper_info = parser.get_paper_info()
-                    
-                    # Initialize Gemini handler
-                    st.session_state.gemini_handler = GeminiHandler()
-                    
+                    if st.session_state.gemini_handler is None:
+                        st.session_state.gemini_handler = GeminiHandler()  # also configures genai
+                    # Temp file outside the project folder, deleted after indexing.
+                    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
+                        tmp.write(uploaded_file.getbuffer())
+                        tmp_path = tmp.name
+                    pages = extract_pages(tmp_path)
+                    index = build_index_from_pages(pages)  # session_state keeps it across reruns
+
+                    st.session_state.pages = pages
+                    st.session_state.index = index
+                    st.session_state.paper_info = {
+                        "file_name": uploaded_file.name,
+                        "total_pages": index.num_pages,
+                        "num_chunks": len(index.chunks),
+                        "embedding_model": index.embedding_model,
+                        "preview": pages[0].text[:500] + "...",
+                    }
+                    st.session_state.file_key = file_key
                     st.session_state.paper_loaded = True
-                    st.success("✅ Paper loaded successfully!")
-                    st.balloons()
-                    
+                    st.success(f"✅ Paper indexed: {len(index.chunks)} chunks")
                 except Exception as e:
                     st.error(f"❌ Error loading paper: {str(e)}")
+                finally:
+                    if tmp_path and os.path.exists(tmp_path):
+                        os.remove(tmp_path)
     
     if st.session_state.paper_loaded:
         st.info(f"📋 Paper: {st.session_state.paper_info['file_name']}")
@@ -206,6 +227,7 @@ with tab1:
                 st.markdown(f"**👤 You:** {msg['content']}")
             else:
                 st.markdown(f"**🤖 Chatbot:** {msg['content']}")
+                st.caption(msg.get("sources", ""))
             st.divider()
     
     # User input
@@ -228,28 +250,32 @@ with tab1:
     if ask_button and user_question.strip():
         with st.spinner("🤔 Analyzing paper and generating response..."):
             try:
-                # Get response from Gemini
-                response = st.session_state.gemini_handler.ask_question(
-                    paper_content=st.session_state.paper_content,
+                result = st.session_state.gemini_handler.ask(
+                    index=st.session_state.index,
                     question=user_question,
                     explanation_level=st.session_state.explanation_level,
-                    depth=st.session_state.depth
+                    depth=st.session_state.depth,
                 )
-                
-                # Store in session state
-                st.session_state.chat_messages.append({
-                    "role": "user",
-                    "content": user_question
-                })
-                st.session_state.chat_messages.append({
-                    "role": "assistant",
-                    "content": response
-                })
-                
-                # Display response
-                st.success("✅ Response generated!")
+                ans = result.answer
+                if not result.llm_called:
+                    sources = f"Refused before calling the LLM (top score {result.retrieval.top_score:.2f})"
+                elif ans.found:
+                    sources = "Sources: " + ", ".join(f"p. {p}" for p in ans.citations)
+                else:
+                    sources = "Not found in the paper"
+
+                st.session_state.chat_messages.append({"role": "user", "content": user_question})
+                st.session_state.chat_messages.append(
+                    {"role": "assistant", "content": ans.answer, "sources": sources}
+                )
+
                 st.markdown("---")
-                st.markdown(f"**🤖 Chatbot:** \n\n{response}")
+                st.markdown(f"**🤖 Chatbot:** \n\n{ans.answer}")
+                st.caption(f"{sources} · {result.latency_s:.1f}s")
+                with st.expander("Retrieved chunks"):
+                    for h in result.retrieval.hits:
+                        st.markdown(f"**#{h.rank} · page {h.chunk.page} · score {h.score:.3f}**")
+                        st.text(h.chunk.text[:400] + ("..." if len(h.chunk.text) > 400 else ""))
                 
             except Exception as e:
                 st.error(f"❌ Error: {str(e)}")
@@ -269,7 +295,7 @@ with tab2:
         with st.spinner("📚 Generating paper summary..."):
             try:
                 summary = st.session_state.gemini_handler.summarize_paper(
-                    paper_content=st.session_state.paper_content,
+                    pages=st.session_state.pages,
                     explanation_level=st.session_state.explanation_level
                 )
                 st.markdown(summary)
@@ -290,9 +316,10 @@ with tab3:
         st.markdown("**File Details:**")
         st.write(f"- **Filename:** {st.session_state.paper_info.get('file_name', 'N/A')}")
         
-        # Safe access to total_pages
-        total_pages = st.session_state.paper_info.get('metadata', {}).get('total_pages', 'N/A')
-        st.write(f"- **Total Pages:** {total_pages}")
+        info = st.session_state.paper_info
+        st.write(f"- **Total Pages:** {info.get('total_pages', 'N/A')}")
+        st.write(f"- **Chunks indexed:** {info.get('num_chunks', 'N/A')}")
+        st.write(f"- **Embedding model:** {info.get('embedding_model', 'N/A')}")
     
     with col2:
         st.markdown("**Paper Preview (First Page):**")

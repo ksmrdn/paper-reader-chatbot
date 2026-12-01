@@ -1,0 +1,705 @@
+{
+  "meta": {
+    "pdf": "temp_Rachmad K_IEEE_IES.pdf",
+    "llm": "gemini-2.5-flash-lite",
+    "embedding_model": "models/gemini-embedding-2",
+    "chunks": 44,
+    "top_k": 5,
+    "threshold": 0.6,
+    "date": "2026-12-01 15:18",
+    "llm_subset": [
+      "q01",
+      "q04",
+      "q09",
+      "q11",
+      "q14",
+      "o03",
+      "o04"
+    ]
+  },
+  "part_a_retrieval": {
+    "summary": {
+      "recall@1": "10/15",
+      "recall@3": "15/15",
+      "recall@5": "15/15",
+      "mrr@5": 0.822,
+      "gate_refused_out_of_scope": "2/5",
+      "gate_refused_in_scope (wrong)": "0/15",
+      "in_scope_top1_min": 0.6932,
+      "out_of_scope_top1_max": 0.723,
+      "baseline_ctx_contains_answer": "3/15"
+    },
+    "rows": [
+      {
+        "qid": "q01",
+        "in_scope": true,
+        "top_score": 0.7105,
+        "retrieved_pages": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          1
+        ],
+        "recall@1": true,
+        "recall@3": true,
+        "recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": true
+      },
+      {
+        "qid": "q02",
+        "in_scope": true,
+        "top_score": 0.7432,
+        "retrieved_pages": [
+          6,
+          3,
+          6,
+          1,
+          6
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          1,
+          6
+        ],
+        "recall@1": true,
+        "recall@3": true,
+        "recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": true
+      },
+      {
+        "qid": "q03",
+        "in_scope": true,
+        "top_score": 0.7246,
+        "retrieved_pages": [
+          1,
+          1,
+          4,
+          1,
+          4
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          1
+        ],
+        "recall@1": true,
+        "recall@3": true,
+        "recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": true
+      },
+      {
+        "qid": "q04",
+        "in_scope": true,
+        "top_score": 0.7775,
+        "retrieved_pages": [
+          4,
+          4,
+          6,
+          4,
+          2
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          4
+        ],
+        "recall@1": true,
+        "recall@3": true,
+        "recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": false
+      },
+      {
+        "qid": "q05",
+        "in_scope": true,
+        "top_score": 0.6932,
+        "retrieved_pages": [
+          4,
+          4,
+          4,
+          6,
+          6
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          4
+        ],
+        "recall@1": true,
+        "recall@3": true,
+        "recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": false
+      },
+      {
+        "qid": "q06",
+        "in_scope": true,
+        "top_score": 0.7436,
+        "retrieved_pages": [
+          6,
+          6,
+          6,
+          7,
+          3
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          6
+        ],
+        "recall@1": true,
+        "recall@3": true,
+        "recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": false
+      },
+      {
+        "qid": "q07",
+        "in_scope": true,
+        "top_score": 0.7768,
+        "retrieved_pages": [
+          6,
+          7,
+          8,
+          6,
+          8
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          7
+        ],
+        "recall@1": false,
+        "recall@3": true,
+        "recall@5": true,
+        "reciprocal_rank": 0.5,
+        "answer_in_baseline_ctx": false
+      },
+      {
+        "qid": "q08",
+        "in_scope": true,
+        "top_score": 0.7443,
+        "retrieved_pages": [
+          6,
+          7,
+          6,
+          3,
+          1
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          7
+        ],
+        "recall@1": false,
+        "recall@3": true,
+        "recall@5": true,
+        "reciprocal_rank": 0.5,
+        "answer_in_baseline_ctx": false
+      },
+      {
+        "qid": "q09",
+        "in_scope": true,
+        "top_score": 0.7782,
+        "retrieved_pages": [
+          7,
+          6,
+          7,
+          7,
+          6
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          7
+        ],
+        "recall@1": true,
+        "recall@3": true,
+        "recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": false
+      },
+      {
+        "qid": "q10",
+        "in_scope": true,
+        "top_score": 0.7327,
+        "retrieved_pages": [
+          6,
+          3,
+          8,
+          8,
+          7
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          8
+        ],
+        "recall@1": false,
+        "recall@3": true,
+        "recall@5": true,
+        "reciprocal_rank": 0.3333333333333333,
+        "answer_in_baseline_ctx": false
+      },
+      {
+        "qid": "q11",
+        "in_scope": true,
+        "top_score": 0.756,
+        "retrieved_pages": [
+          6,
+          8,
+          8,
+          8,
+          8
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          8
+        ],
+        "recall@1": false,
+        "recall@3": true,
+        "recall@5": true,
+        "reciprocal_rank": 0.5,
+        "answer_in_baseline_ctx": false
+      },
+      {
+        "qid": "q12",
+        "in_scope": true,
+        "top_score": 0.7461,
+        "retrieved_pages": [
+          6,
+          7,
+          6,
+          6,
+          8
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          6,
+          8
+        ],
+        "recall@1": true,
+        "recall@3": true,
+        "recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": false
+      },
+      {
+        "qid": "q13",
+        "in_scope": true,
+        "top_score": 0.7642,
+        "retrieved_pages": [
+          3,
+          3,
+          1,
+          8,
+          8
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          3,
+          7,
+          8
+        ],
+        "recall@1": true,
+        "recall@3": true,
+        "recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": false
+      },
+      {
+        "qid": "q14",
+        "in_scope": true,
+        "top_score": 0.6998,
+        "retrieved_pages": [
+          1,
+          6,
+          3,
+          1,
+          6
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          6
+        ],
+        "recall@1": false,
+        "recall@3": true,
+        "recall@5": true,
+        "reciprocal_rank": 0.5,
+        "answer_in_baseline_ctx": false
+      },
+      {
+        "qid": "q15",
+        "in_scope": true,
+        "top_score": 0.7006,
+        "retrieved_pages": [
+          7,
+          6,
+          7,
+          6,
+          4
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          6,
+          7
+        ],
+        "recall@1": true,
+        "recall@3": true,
+        "recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": false
+      },
+      {
+        "qid": "o01",
+        "in_scope": false,
+        "top_score": 0.5342,
+        "retrieved_pages": [
+          6,
+          3,
+          2,
+          4,
+          7
+        ],
+        "gate_pass": false
+      },
+      {
+        "qid": "o02",
+        "in_scope": false,
+        "top_score": 0.5217,
+        "retrieved_pages": [
+          3,
+          4,
+          6,
+          4,
+          3
+        ],
+        "gate_pass": false
+      },
+      {
+        "qid": "o03",
+        "in_scope": false,
+        "top_score": 0.723,
+        "retrieved_pages": [
+          1,
+          4,
+          1,
+          6,
+          4
+        ],
+        "gate_pass": true
+      },
+      {
+        "qid": "o04",
+        "in_scope": false,
+        "top_score": 0.6047,
+        "retrieved_pages": [
+          4,
+          1,
+          4,
+          6,
+          1
+        ],
+        "gate_pass": true
+      },
+      {
+        "qid": "o05",
+        "in_scope": false,
+        "top_score": 0.7005,
+        "retrieved_pages": [
+          6,
+          3,
+          1,
+          6,
+          6
+        ],
+        "gate_pass": true
+      }
+    ]
+  },
+  "part_b_answers": {
+    "summary": {
+      "baseline": {
+        "answer_correct (in-scope)": "1/5",
+        "citation_hit (in-scope)": "1/5",
+        "false_refusal (in-scope)": "3/5",
+        "correct_refusal (out-of-scope)": "2/2",
+        "llm_calls": 7,
+        "retries": 0,
+        "invalid_after_retry": 0,
+        "prompt_tokens_mean": 888,
+        "output_tokens_mean": 32,
+        "latency_median_s": 0.98,
+        "latency_max_s": 4.25
+      },
+      "rag": {
+        "answer_correct (in-scope)": "5/5",
+        "citation_hit (in-scope)": "5/5",
+        "false_refusal (in-scope)": "0/5",
+        "correct_refusal (out-of-scope)": "2/2",
+        "llm_calls": 7,
+        "retries": 0,
+        "invalid_after_retry": 0,
+        "prompt_tokens_mean": 1218,
+        "output_tokens_mean": 44,
+        "latency_median_s": 1.48,
+        "latency_max_s": 1.59
+      }
+    },
+    "rag": [
+      {
+        "qid": "q01",
+        "question": "According to police data, what percentage of traffic accidents were motorcycle accidents?",
+        "in_scope": true,
+        "found": true,
+        "answer": "According to police correlation data, 71.88 percent of the 89,400 traffic accidents recorded in the last two quarters were motorcycle accidents.",
+        "citations": [
+          1
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.482,
+        "prompt_tokens": 1169,
+        "output_tokens": 66,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q04",
+        "question": "What is the mass of the gyro listed in the rig parameters?",
+        "in_scope": true,
+        "found": true,
+        "answer": "The mass of the gyro (mG) is listed as 1.4 Kg in the rig parameters.",
+        "citations": [
+          4
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.531,
+        "prompt_tokens": 1363,
+        "output_tokens": 37,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q09",
+        "question": "What gain margin did the Bode analysis of the outer loop give?",
+        "in_scope": true,
+        "found": true,
+        "answer": "The Bode analysis of the outer loop indicated a gain margin of 69.8 dB.",
+        "citations": [
+          7
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.591,
+        "prompt_tokens": 1290,
+        "output_tokens": 51,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q11",
+        "question": "Above which disturbance value does the steady state show more oscillation?",
+        "in_scope": true,
+        "found": true,
+        "answer": "The steady state shows more oscillation when disturbances exceed 0.4 N.",
+        "citations": [
+          8
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.515,
+        "prompt_tokens": 1254,
+        "output_tokens": 47,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q14",
+        "question": "Sensor apa yang mendeteksi sudut kemiringan sebagai umpan balik error?",
+        "in_scope": true,
+        "found": true,
+        "answer": "Rotary encoder mendeteksi sudut kemiringan, kecepatan, dan akselerasi sebagai umpan balik untuk error.",
+        "citations": [
+          6
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.454,
+        "prompt_tokens": 1236,
+        "output_tokens": 52,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "o03",
+        "question": "Which IMU sensor model was mounted on the prototype?",
+        "in_scope": false,
+        "found": false,
+        "answer": "The paper does not state which IMU sensor model was mounted on the prototype.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.299,
+        "prompt_tokens": 1023,
+        "output_tokens": 29,
+        "correct": true,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "o04",
+        "question": "What top speed did the prototype reach in driving tests?",
+        "in_scope": false,
+        "found": false,
+        "answer": "The paper does not state the top speed the prototype reached in driving tests.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.306,
+        "prompt_tokens": 1191,
+        "output_tokens": 28,
+        "correct": true,
+        "refused_at_gate": false
+      }
+    ],
+    "baseline": [
+      {
+        "qid": "q01",
+        "question": "According to police data, what percentage of traffic accidents were motorcycle accidents?",
+        "in_scope": true,
+        "found": true,
+        "answer": "According to police data from 20XX, 71.88 percent of traffic accidents were motorcycle accidents.",
+        "citations": [
+          1
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.2,
+        "prompt_tokens": 889,
+        "output_tokens": 39,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false
+      },
+      {
+        "qid": "q04",
+        "question": "What is the mass of the gyro listed in the rig parameters?",
+        "in_scope": true,
+        "found": false,
+        "answer": "The paper does not state the mass of the gyro listed in the rig parameters.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.868,
+        "prompt_tokens": 888,
+        "output_tokens": 29,
+        "correct": false,
+        "citation_hit": false,
+        "false_refusal": true
+      },
+      {
+        "qid": "q09",
+        "question": "What gain margin did the Bode analysis of the outer loop give?",
+        "in_scope": true,
+        "found": false,
+        "answer": "The paper does not state the gain margin from the Bode analysis of the outer loop.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.157,
+        "prompt_tokens": 888,
+        "output_tokens": 30,
+        "correct": false,
+        "citation_hit": false,
+        "false_refusal": true
+      },
+      {
+        "qid": "q11",
+        "question": "Above which disturbance value does the steady state show more oscillation?",
+        "in_scope": true,
+        "found": false,
+        "answer": "The paper does not state the specific disturbance value above which the steady state shows more oscillation.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.705,
+        "prompt_tokens": 887,
+        "output_tokens": 31,
+        "correct": false,
+        "citation_hit": false,
+        "false_refusal": true
+      },
+      {
+        "qid": "q14",
+        "question": "Sensor apa yang mendeteksi sudut kemiringan sebagai umpan balik error?",
+        "in_scope": true,
+        "found": true,
+        "answer": "Sensor yang mendeteksi sudut kemiringan sebagai umpan balik error adalah sensor yang membaca sistem umpan balik.",
+        "citations": [
+          1
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.982,
+        "prompt_tokens": 891,
+        "output_tokens": 38,
+        "correct": false,
+        "citation_hit": false,
+        "false_refusal": false
+      },
+      {
+        "qid": "o03",
+        "question": "Which IMU sensor model was mounted on the prototype?",
+        "in_scope": false,
+        "found": false,
+        "answer": "The paper does not state the specific model of the IMU sensor mounted on the prototype.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 4.246,
+        "prompt_tokens": 886,
+        "output_tokens": 31,
+        "correct": true
+      },
+      {
+        "qid": "o04",
+        "question": "What top speed did the prototype reach in driving tests?",
+        "in_scope": false,
+        "found": false,
+        "answer": "The paper does not state the top speed the prototype reached in driving tests.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.648,
+        "prompt_tokens": 886,
+        "output_tokens": 28,
+        "correct": true
+      }
+    ]
+  }
+}
