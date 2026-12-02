@@ -41,10 +41,19 @@ Raw per-question output is in `eval_results.json`.
 
 How to read this:
 
-- **The baseline mostly fails because the answer is not in its context, not because the
-  LLM is weak.** Only 3 of 15 answers appear in the first 3,000 characters. Its one
-  correct answer (q01) is the subset question whose answer is on page 1. On three other
-  questions it correctly said the paper does not state the answer.
+- **The baseline mostly fails because the answer is not in its context.** Only 3 of 15
+  answers appear in the first 3,000 characters. Its one correct answer (q01) is the subset
+  question whose answer is on page 1.
+- **The baseline wrongly refused three questions** (q04, q09, q11). Their answers are in
+  the paper (pages 4, 7, 8). It said "the paper does not state" them only because it saw
+  part of page 1. These are wrong refusals, not correct ones.
+- **The baseline answered confidently but wrongly on the tilt-angle sensor question**
+  (q14). It returned `found=true`, cited page 1, and named only "the sensor that reads the
+  feedback system". The paper names a rotary encoder on page 6, and RAG answered that
+  correctly with a page-6 citation.
+- **The citation check did not catch q14:** page 1 was in the baseline's context, so
+  the citation was valid. The check only verifies that a cited page was in the context,
+  not that the page supports the claim. Faithfulness is not measured here.
 - **RAG costs more:** +37% prompt tokens and about +0.5 s median latency (query embedding
   plus a longer prompt). The baseline's 4.25 s maximum was a call made right after a
   rate-limit wait.
@@ -149,6 +158,9 @@ call cap and a checkpoint so a quota stop never wastes finished work.
 
 ## Known limitations and next steps
 
+- The citation check proves a cited page was in the context, not that it supports the
+  answer (the baseline's q14 passed it with a wrong answer). Next step: a faithfulness
+  check, i.e. whether each claim is supported by the cited excerpt.
 - Same-domain unanswerable questions pass the score gate (0/3 refused). They are caught
   only by the LLM (`found=false`, 2/2 in Part B).
 - Follow-up questions with pronouns can be refused (retrieval ignores history). Next
