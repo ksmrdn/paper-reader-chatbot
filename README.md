@@ -11,58 +11,79 @@ with `eval.py`.
 
 ## Results
 
-All numbers below come from one run of `eval.py` on 2026-12-01 against an 8-page
-IEEE paper (`gemini-2.5-flash-lite`, `gemini-embedding-2`, k = 5, threshold 0.60).
-Raw per-question output is in `eval_results.json`.
+All numbers below come from `eval.py` against an 8-page IEEE paper
+(`gemini-2.5-flash-lite`, `gemini-embedding-2`, k = 5, threshold 0.60). The answer part
+ran in two sessions because of the free-tier quota: 7 questions on 2026-12-01 and 13 on
+2026-12-03. Code, prompt, model and temperature were the same in both sessions. Each
+record in `eval_results.json` carries its `run_date`.
 
 **Part A: retrieval, all 20 questions, no LLM calls**
 
+| Metric (15 in-scope questions unless noted) | @1 | @3 | @5 |
+|---|---|---|---|
+| Page recall: a top-k chunk is on a gold page | 10/15 | 15/15 | 15/15 |
+| Evidence recall: a top-k chunk is on a gold page **and** contains the answer keywords | 6/15 | 12/15 | 15/15 |
+
 | Metric | Result |
 |---|---|
-| Recall@1 / @3 / @5 (gold page in top-k, 15 in-scope questions) | 10/15 · 15/15 · 15/15 |
-| MRR@5 | 0.822 |
+| MRR@5 (page level) | 0.822 |
 | Off-topic questions refused by the score gate | 2/2 |
 | Same-domain questions the paper can't answer, refused by the gate | 0/3 |
 | In-scope questions wrongly refused by the gate | 0/15 |
 | In-scope answers present in the baseline's first 3,000 chars | 3/15 |
 
-**Part B: answers, fixed 7-question subset, baseline vs RAG**
+**Part B: answers, all 20 questions, baseline vs RAG**
 
 | Metric | Baseline (`[:3000]`) | RAG |
 |---|---|---|
-| Correct answer (5 in-scope) | 1/5 | **5/5** |
-| Citation points to the gold page | 1/5 | 5/5 |
-| Wrong "not in the paper" (in-scope) | 3/5 | 0/5 |
-| Correct refusal (2 same-domain, unanswerable) | 2/2 | 2/2 |
-| Retries / invalid JSON after retry | 0 / 0 | 0 / 0 |
-| Prompt tokens, mean | 888 | 1,218 |
-| Output tokens, mean | 32 | 44 |
-| Latency, median / max | 0.98 s / 4.25 s | 1.48 s / 1.59 s |
+| Correct answer (15 in-scope) | 3/15 | **14/15** |
+| Citation points to a gold page | 3/15 | 14/15 |
+| Wrong "not in the paper" (in-scope) | 11/15 | 1/15 |
+| Confident but wrong (`found=true`, wrong answer) | 1/15 | 0/15 |
+| Correct refusal (5 out-of-scope) | 5/5 | 5/5 |
+| LLM calls (20 questions) | 20 | 19 |
+| Retries / invalid JSON after retry | 0 / 0 | 1 / 0 |
+| Prompt tokens, total over 20 questions | 17,746 | 23,216 |
+| Prompt tokens, mean per question that called the LLM | 887 (n = 20) | 1,290 (n = 18) |
+| Latency, median / max | 0.66 s / 4.25 s | 1.44 s / 5.18 s |
 
 How to read this:
 
-- **The baseline mostly fails because the answer is not in its context.** Only 3 of 15
-  answers appear in the first 3,000 characters. Its one correct answer (q01) is the subset
-  question whose answer is on page 1.
-- **The baseline wrongly refused three questions** (q04, q09, q11). Their answers are in
-  the paper (pages 4, 7, 8). It said "the paper does not state" them only because it saw
-  part of page 1. These are wrong refusals, not correct ones.
-- **The baseline answered confidently but wrongly on the tilt-angle sensor question**
-  (q14). It returned `found=true`, cited page 1, and named only "the sensor that reads the
-  feedback system". The paper names a rotary encoder on page 6, and RAG answered that
-  correctly with a page-6 citation.
-- **The citation check did not catch q14:** page 1 was in the baseline's context, so
-  the citation was valid. The check only verifies that a cited page was in the context,
-  not that the page supports the claim. Faithfulness is not measured here.
-- **RAG costs more:** +37% prompt tokens and about +0.5 s median latency (query embedding
-  plus a longer prompt). The baseline's 4.25 s maximum was a call made right after a
-  rate-limit wait.
-- **Recall@3 is already 15/15 on this set.** k = 3 could cut context tokens, but answer
-  accuracy at k = 3 was not measured, so k stays at 5.
+- **The baseline answers correctly only when the answer is in its context.** Its 3
+  correct answers (q01, q02, q03) are exactly the 3 questions whose answers appear in the
+  first 3,000 characters.
+- **The baseline wrongly refused 11 questions.** Their answers are in the paper, but
+  the baseline only saw part of page 1, so "the paper does not state" is a false claim
+  about the paper.
+- **The baseline answered confidently but wrongly on the tilt-angle sensor question
+  (q14).** It returned `found=true`, cited page 1, and named only "the sensor that reads
+  the feedback system". The paper names a rotary encoder on page 6, and RAG answered that
+  with a page-6 citation.
+- **The citation check did not catch q14:** page 1 was in the baseline's context, so the
+  citation was valid. The check only verifies that a cited page was in the context, not
+  that the page supports the claim. Faithfulness is not measured here.
+- **RAG's one miss (q12, "why is a cascade PID needed?") is a retrieval miss.**
+  - The explicit sentence ("cascade PID control is needed for double dynamics invers",
+    page 8) is in the chunk ranked 10th.
+  - The top 5 only had a partial statement on page 6, and the model answered
+    `found=false`.
+  - Page recall counted q12 as a hit because another chunk of page 8 was retrieved, and
+    evidence recall did too because the keyword `invers` also matches the partial page-6
+    text.
+  - Both retrieval metrics overstate q12. The answer key was not changed after seeing
+    this.
+- **Page recall was too lenient.** A page has 4-6 chunks, so "right page" is not "right
+  passage". With evidence recall, k = 3 would miss the answer chunk for 3 questions (q02,
+  q03, q10), which supports keeping k = 5.
+- **Cost:** RAG uses +31% prompt tokens in total (+45% per LLM call), because each call
+  carries ~5 chunks. Gate refusals partly offset this: 2 questions cost 0 LLM calls. RAG
+  adds about +0.8 s median latency (query embedding plus a longer prompt). The maxima are
+  single outliers: the baseline's 4.25 s came right after a rate-limit wait; RAG's 5.18 s
+  (q06) has no recorded cause.
 - **Limits of this evaluation:**
-  - Part B has only 7 questions because of the free-tier quota, so one question moves a
-    rate by 20 points. Treat it as direction, not proof.
-  - Single run at temperature 0.2.
+  - 15 in-scope questions, so one question moves a rate by about 7 points.
+  - A single answer per question at temperature 0.2, run across two dates.
+  - Correctness is keyword-based.
   - The baseline also uses the old, column-mixing text extraction, so the gap includes
     the extraction fix, not only retrieval.
 
@@ -101,7 +122,7 @@ The summary tab is deliberately **not** RAG. A summary needs the whole paper, an
 | Chunks never cross a page | Every chunk has exactly one page number for citations and Recall@k | A sentence across a page break is split |
 | Embedding model picked at runtime via `genai.list_models()` (`embedContent`) | No hard-coded model that may disappear; override with `EMBEDDING_MODEL` | Different model → different scores → the threshold must be re-calibrated |
 | No vector DB: exact `numpy` dot product over unit vectors | 44 × 3072 vectors; exact search is instant and has 100% recall | Would need an ANN index (HNSW/IVF) for thousands of documents |
-| k = 5 | Similar context size to the old baseline (fair token comparison); margin over rank-3 misses | +37% prompt tokens; Recall@3 was already 15/15 |
+| k = 5 | Evidence recall@3 is 12/15 vs 15/15 at k = 5; context size similar to the old baseline | +31% prompt tokens in total vs baseline; q12's answer chunk was still at rank 10 |
 | Score gate at 0.60, refuse before the LLM | Cheapest signal for off-topic questions; saves an LLM call | Cannot catch same-domain unanswerable questions (they score like real ones). Those rely on the LLM's `found=false` |
 | Threshold set below the midpoint of the gap | A wrong refusal can't be recovered; a wrong pass can still be caught by `found=false` | More LLM calls on borderline questions |
 | Threshold calibrated on a separate 16-question set | Tuning on the eval set would inflate refusal accuracy | Small set, only approximate |
@@ -124,7 +145,7 @@ real ones, which is why there are two layers of refusal (score gate + `found=fal
 
 ```bash
 venv/bin/python eval.py --retrieval-only   # Part A only, 0 LLM calls
-venv/bin/python eval.py                    # Part A + Part B (≤14 LLM calls, checkpointed)
+venv/bin/python eval.py                    # Part A + Part B (cap: --max-llm-calls, default 14; checkpointed)
 ```
 
 **Dataset:** 20 hand-written questions on my own paper (`eval.py: DATASET`):
@@ -134,9 +155,12 @@ venv/bin/python eval.py                    # Part A + Part B (≤14 LLM calls, c
 
 **Metrics:**
 
-- **Retriever:** Recall@k (a gold page appears in the top-k retrieved chunks) and MRR.
-  These are measured separately from the generator, so a wrong answer can be traced to
-  retrieval or to generation.
+- **Retriever:** page recall@k (a gold page appears in the top-k chunks), evidence
+  recall@k (a top-k chunk on a gold page contains the answer keywords), and MRR. These
+  are measured separately from the generator, so a wrong answer can be traced to
+  retrieval or to generation. Both recall metrics are approximations: page recall
+  ignores which passage was retrieved, and evidence recall depends on how specific the
+  keywords are (see q12).
 - **Answer correctness:** `found=true` and every required keyword (with alternatives,
   e.g. `1.57 | π/2`) appears in the answer. This is deterministic and needs no
   LLM-as-judge calls. Paraphrases can be marked wrong, so every answer is printed for
@@ -152,9 +176,10 @@ venv/bin/python eval.py                    # Part A + Part B (≤14 LLM calls, c
 schema. Only the context selection differs.
 
 **Quota:** the free tier allowed 20 generate requests per day for
-`gemini-2.5-flash-lite` (observed 2026-12-01; resets at midnight Pacific time). So the
-LLM part runs on a 7-question subset fixed before any results were seen, with a hard
-call cap and a checkpoint so a quota stop never wastes finished work.
+`gemini-2.5-flash-lite` (observed 2026-12-01; resets at midnight Pacific time). Part B
+needs ~39 calls, so it runs with a hard call cap and a per-question checkpoint and was
+finished across two quota windows. The first 7 questions were a subset fixed before any
+results were seen; the remaining 13 were added later to cover all 20.
 
 ## Known limitations and next steps
 
@@ -162,7 +187,7 @@ call cap and a checkpoint so a quota stop never wastes finished work.
   answer (the baseline's q14 passed it with a wrong answer). Next step: a faithfulness
   check, i.e. whether each claim is supported by the cited excerpt.
 - Same-domain unanswerable questions pass the score gate (0/3 refused). They are caught
-  only by the LLM (`found=false`, 2/2 in Part B).
+  only by the LLM (`found=false`, 3/3 in Part B).
 - Follow-up questions with pronouns can be refused (retrieval ignores history). Next
   step: query rewriting.
 - Cross-language questions (Indonesian question, English paper) are a risk to watch:
@@ -170,8 +195,10 @@ call cap and a checkpoint so a quota stop never wastes finished work.
   they scored 0.700-0.764 and the lowest in-scope score was an English question (0.693).
   Not enough data to say whether they are systematically lower.
 - Scanned PDFs need OCR; image-only pages are skipped.
-- Next to measure: k = 3 vs 5 on answer accuracy; a larger Part B once quota allows;
-  hybrid BM25 + embedding retrieval for exact numbers and symbols.
+- Multi-sentence "why" answers can sit outside the top 5 (q12, rank 10). Next to try:
+  reranking a larger candidate set, or hybrid BM25 + embedding retrieval. Measure both
+  with evidence recall and with passage-level gold labels instead of keywords.
+- Next to measure: repeated runs per question (variance), and a larger question set.
 
 ## Setup
 

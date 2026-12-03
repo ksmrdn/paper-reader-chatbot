@@ -8,7 +8,8 @@ Part A - retrieval, ALL 20 questions, 0 LLM calls (embeddings only)
   Gate decision     top-1 score >= threshold? (all 20)
   Baseline coverage required keywords present in the first 3000 chars? (string check)
 
-Part B - answers, fixed subset of 7 questions (chosen BEFORE seeing results), both systems
+Part B - answers, all 20 questions, both systems (run across days via checkpoint;
+         gate-refused questions cost 0 calls for RAG)
   Answer correctness  found=true AND all required keywords present
   Citation hit        a cited page is a gold page
   Refusal             out-of-scope -> found=false is correct
@@ -91,9 +92,12 @@ DATASET: List[Item] = [
     Item("o05", "At what sampling frequency does the microcontroller control loop run?", False),
 ]
 
-# Part B subset, fixed before any results were seen: pages 1/4/7/8/6, one question
-# whose answer IS in the baseline context (q01), one Indonesian (q14), two hard negatives.
-LLM_SUBSET = ["q01", "q04", "q09", "q11", "q14", "o03", "o04"]
+# Part B order. The first 7 were the original subset, fixed before any results were seen
+# and run on 2026-12-01 (pages 1/4/7/8/6, q01 answerable from the baseline context, one
+# Indonesian, two hard negatives). The rest were added on 2026-12-03 to cover all 20.
+# Order matters only for resuming from the checkpoint.
+FIRST_SUBSET = ["q01", "q04", "q09", "q11", "q14", "o03", "o04"]
+LLM_SUBSET = FIRST_SUBSET + [it.qid for it in DATASET if it.qid not in FIRST_SUBSET]
 
 
 # ---------------------------------------------------------------------------
@@ -152,6 +156,12 @@ def part_a(index, old_text: str) -> dict:
             row["gold_pages"] = it.gold_pages
             for k in (1, 3, 5):
                 row[f"recall@{k}"] = any(p in it.gold_pages for p in pages[:k])
+                # Stricter: a top-k chunk on a gold page that contains the answer keywords.
+                # Page-level recall counts any chunk of the right page (a page has 4-6 chunks).
+                row[f"evidence_recall@{k}"] = any(
+                    h.chunk.page in it.gold_pages and keywords_present(h.chunk.text, it.required)
+                    for h in hits[:k]
+                )
             first = next((h.rank for h in hits if h.chunk.page in it.gold_pages), None)
             row["reciprocal_rank"] = 1 / first if first else 0.0
             row["answer_in_baseline_ctx"] = keywords_present(baseline_ctx, it.required)
@@ -160,6 +170,8 @@ def part_a(index, old_text: str) -> dict:
     ins = [r for r in rows if r["in_scope"]]
     outs = [r for r in rows if not r["in_scope"]]
     summary = {f"recall@{k}": frac(r[f"recall@{k}"] for r in ins) for k in (1, 3, 5)}
+    for k in (1, 3, 5):
+        summary[f"evidence_recall@{k}"] = frac(r[f"evidence_recall@{k}"] for r in ins)
     summary["mrr@5"] = round(statistics.mean(r["reciprocal_rank"] for r in ins), 3)
     summary["gate_refused_out_of_scope"] = frac(not r["gate_pass"] for r in outs)
     summary["gate_refused_in_scope (wrong)"] = frac(not r["gate_pass"] for r in ins)
@@ -180,6 +192,10 @@ def score(it: Item, res: AnswerResult, h: GeminiHandler) -> dict:
         "found": a.found, "answer": a.answer, "citations": a.citations,
         "valid": res.valid, "attempts": res.attempts, "llm_called": res.llm_called,
         "latency_s": round(res.latency_s, 3),
+        "run_date": time.strftime("%Y-%m-%d"),
+        "last_error": res.error,          # validation error of the last attempt, if any
+        "raw_outputs": res.raw_outputs,   # for auditing retries
+
         "prompt_tokens": sum(with_retry(h.count_tokens, p) for p in res.prompts),
         "output_tokens": sum(with_retry(h.count_tokens, o) for o in res.raw_outputs),
     }

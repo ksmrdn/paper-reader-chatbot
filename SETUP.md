@@ -19,7 +19,7 @@ What this means in practice:
 
 - Indexing one paper uses about one embed request per chunk (44 for the 8-page test paper).
 - Questions refused by the score gate cost no generation request.
-- `eval.py` uses at most 14 generation requests and is checkpointed, so it can be resumed after a quota stop.
+- `eval.py` Part B needs ~39 generation requests for all 20 questions. It stops at `--max-llm-calls` (default 14) and is checkpointed, so it resumes in the next quota window.
 - Check your current limits in AI Studio, since they can change.
 
 ## 2. Create the environment
