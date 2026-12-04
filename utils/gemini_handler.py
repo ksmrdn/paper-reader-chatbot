@@ -87,6 +87,30 @@ def parse_answer(raw: str, allowed_pages: Sequence[int]) -> RagAnswer:
     return ans
 
 
+def build_retry_prompt(base_prompt: str, error: str) -> str:
+    """Retry = a fresh attempt on the ORIGINAL prompt, told only why the format failed.
+
+    The previous output is deliberately NOT included: when it was (until 2026-12-04),
+    the retry kept the failed attempt's content and only fixed the format (hybrid q11).
+    All observed failures were prose answers with "[page N]" citations instead of JSON.
+    """
+    return (
+        f"{base_prompt}\n\n"
+        f"NOTE: a previous attempt was rejected ({error}).\n"
+        "Answer the question again from <context>. Return ONLY one JSON object with the keys "
+        '"answer", "citations", "found". No prose before or after it, no markdown fences, '
+        'and put page numbers in "citations", not as [page N] in the answer text.'
+    )
+
+
+def build_retry_prompt_v1(base_prompt: str, raw: str, error: str) -> str:
+    """Old retry prompt (used for every Part B number up to 2026-12-04). Kept for eval_retry.py."""
+    return (
+        f"{base_prompt}\n\nYour previous output was rejected: {error}\n"
+        f"Previous output:\n{raw}\n\nReturn ONLY the corrected JSON object."
+    )
+
+
 # ---------------------------------------------------------------------------
 # Result object (also used by eval.py for tokens / latency)
 # ---------------------------------------------------------------------------
@@ -182,7 +206,8 @@ Return ONLY one JSON object, no markdown fences, with exactly these keys:
         use_history: bool = True,
     ) -> AnswerResult:
         allowed_pages = [p for p, _ in blocks]
-        prompt = self.build_prompt(question, blocks, explanation_level, depth, use_history)
+        base_prompt = self.build_prompt(question, blocks, explanation_level, depth, use_history)
+        prompt = base_prompt
         result = AnswerResult(answer=RagAnswer(answer=INVALID_TEXT, found=False),
                               llm_called=True, valid=False)
         for attempt in range(2):  # first try + 1 retry
@@ -197,10 +222,7 @@ Return ONLY one JSON object, no markdown fences, with exactly these keys:
                 break
             except ValueError as e:
                 result.error = str(e)
-                prompt = (
-                    f"{prompt}\n\nYour previous output was rejected: {e}\n"
-                    f"Previous output:\n{raw}\n\nReturn ONLY the corrected JSON object."
-                )
+                prompt = build_retry_prompt(base_prompt, str(e))
         return result
 
     def ask(

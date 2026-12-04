@@ -1,0 +1,143 @@
+{
+  "summary": {
+    "q11/v1": {
+      "n": 2,
+      "valid": 2,
+      "correct": 0
+    },
+    "q11/v2": {
+      "n": 2,
+      "valid": 2,
+      "correct": 0
+    },
+    "q12/v1": {
+      "n": 2,
+      "valid": 2,
+      "correct": 2
+    },
+    "q12/v2": {
+      "n": 2,
+      "valid": 2,
+      "correct": 2
+    }
+  },
+  "rows": [
+    {
+      "qid": "q11",
+      "variant": "v1",
+      "sample": 1,
+      "run_date": "2026-12-04",
+      "raw": "{\"answer\": \"The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference, specifically when the disturbance is 0.5 N or more.\", \"citations\": [8], \"found\": true}",
+      "valid": true,
+      "found": true,
+      "citations": [
+        8
+      ],
+      "answer": "The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference, specifically when the disturbance is 0.5 N or more.",
+      "correct": false
+    },
+    {
+      "qid": "q11",
+      "variant": "v2",
+      "sample": 1,
+      "run_date": "2026-12-04",
+      "raw": "```json\n{\n  \"answer\": \"The Cascade PID controller struggles to manage disturbances greater than or equal to 1/10th of the reference value, leading to oscillations in the steady state condition, although rise time and settling time remain unaffected. The smallest error observed was 0.0005568 N with no disturbance, while the largest error was 0.004716 N with a 1 N disturbance.\",\n  \"citations\": [8, 8, 8],\n  \"found\": true\n}\n```",
+      "valid": true,
+      "found": true,
+      "citations": [
+        8
+      ],
+      "answer": "The Cascade PID controller struggles to manage disturbances greater than or equal to 1/10th of the reference value, leading to oscillations in the steady state condition, although rise time and settling time remain unaffected. The smallest error observed was 0.0005568 N with no disturbance, while the largest error was 0.004716 N with a 1 N disturbance.",
+      "correct": false
+    },
+    {
+      "qid": "q12",
+      "variant": "v1",
+      "sample": 1,
+      "run_date": "2026-12-04",
+      "raw": "{\"answer\": \"A cascade PID control is needed for the plant because it has double dynamics that require inversion, which a single PID control cannot handle. This allows the system to reach a steady-state condition more effectively.\", \"citations\": [8, 6], \"found\": true}",
+      "valid": true,
+      "found": true,
+      "citations": [
+        6,
+        8
+      ],
+      "answer": "A cascade PID control is needed for the plant because it has double dynamics that require inversion, which a single PID control cannot handle. This allows the system to reach a steady-state condition more effectively.",
+      "correct": true
+    },
+    {
+      "qid": "q12",
+      "variant": "v2",
+      "sample": 1,
+      "run_date": "2026-12-04",
+      "raw": "```json\n{\n  \"answer\": \"A cascade PID controller is needed because the plant has double dynamics that require inversion, which a single PID controller cannot handle. The cascade PID method is considered capable of controlling the system, especially for the double function of the plant.\",\n  \"citations\": [\n    6,\n    7,\n    8\n  ],\n  \"found\": true\n}\n```",
+      "valid": true,
+      "found": true,
+      "citations": [
+        6,
+        7,
+        8
+      ],
+      "answer": "A cascade PID controller is needed because the plant has double dynamics that require inversion, which a single PID controller cannot handle. The cascade PID method is considered capable of controlling the system, especially for the double function of the plant.",
+      "correct": true
+    },
+    {
+      "qid": "q11",
+      "variant": "v1",
+      "sample": 2,
+      "run_date": "2026-12-04",
+      "raw": "{\"answer\": \"The steady state exhibits more oscillation when the disturbance value is greater than or equal to 1/10 of the reference.\", \"citations\": [8], \"found\": true}",
+      "valid": true,
+      "found": true,
+      "citations": [
+        8
+      ],
+      "answer": "The steady state exhibits more oscillation when the disturbance value is greater than or equal to 1/10 of the reference.",
+      "correct": false
+    },
+    {
+      "qid": "q11",
+      "variant": "v2",
+      "sample": 2,
+      "run_date": "2026-12-04",
+      "raw": "```json\n{\n  \"answer\": \"The Cascade PID controller struggles to manage disturbances greater than or equal to 1/10th of the reference value, leading to oscillations in the steady state condition, although rise time and settling time remain unaffected.\",\n  \"citations\": [\n    8\n  ],\n  \"found\": true\n}\n```",
+      "valid": true,
+      "found": true,
+      "citations": [
+        8
+      ],
+      "answer": "The Cascade PID controller struggles to manage disturbances greater than or equal to 1/10th of the reference value, leading to oscillations in the steady state condition, although rise time and settling time remain unaffected.",
+      "correct": false
+    },
+    {
+      "qid": "q12",
+      "variant": "v1",
+      "sample": 2,
+      "run_date": "2026-12-04",
+      "raw": "```json\n{\n  \"answer\": \"A cascade PID control is needed because the plant has double dynamics that require inversion, which a single PID control cannot handle. This approach is necessary for controlling the system's roll acceleration, velocity, and angle.\",\n  \"citations\": [\n    8,\n    6\n  ],\n  \"found\": true\n}\n```",
+      "valid": true,
+      "found": true,
+      "citations": [
+        6,
+        8
+      ],
+      "answer": "A cascade PID control is needed because the plant has double dynamics that require inversion, which a single PID control cannot handle. This approach is necessary for controlling the system's roll acceleration, velocity, and angle.",
+      "correct": true
+    },
+    {
+      "qid": "q12",
+      "variant": "v2",
+      "sample": 2,
+      "run_date": "2026-12-04",
+      "raw": "```json\n{\n  \"answer\": \"A cascade PID controller is needed because the plant has double dynamics that require inversion, unlike a single PID controller. The cascade PID system effectively controls the plant, reaching a steady-state condition and maintaining the actual value equal to the reference value.\",\n  \"citations\": [\n    7,\n    8\n  ],\n  \"found\": true\n}\n```",
+      "valid": true,
+      "found": true,
+      "citations": [
+        7,
+        8
+      ],
+      "answer": "A cascade PID controller is needed because the plant has double dynamics that require inversion, unlike a single PID controller. The cascade PID system effectively controls the plant, reaching a steady-state condition and maintaining the actual value equal to the reference value.",
+      "correct": true
+    }
+  ]
+}

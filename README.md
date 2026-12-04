@@ -91,15 +91,20 @@ How to read this:
   - Both recall metrics count dense q12 as a hit: another page-8 chunk was retrieved,
     and the keyword `invers` also matches a partial statement on page 6. The answer key
     was not changed after seeing this.
-- **Hybrid q11 is a generation failure, not a retrieval one.**
-  - The chunk with the answer ("more oscillation when given more than 0.4 N") was ranked
-    1st.
-  - The first attempt was prose instead of JSON. The retry prompt includes that output,
-    and the retry kept its content ("≥ 1/10 of the reference", from the conclusion) and
-    added "0.5 N", which the paper does not state.
-- **All 3 retries share one cause.** In both modes, the first attempt was prose with
-  `[page N]` citations, which likely copies the context labels. Fixing the retry prompt
-  is the next change (see below). It is not part of these numbers.
+- **Hybrid q11: the paper gives two different statements, and the model picked the
+  other one.**
+  - Section C says "more oscillation when given more than 0.4 N" (chunk 40); the
+    conclusion says "≥ 1/10 reference is difficult to control" (chunk 41).
+  - **Both chunks were in the top 5 in both modes** (dense ranks 3 and 4, hybrid ranks 1
+    and 3).
+  - Hybrid answered "≥ 1/10 of the reference … 0.5 N"; "0.5 N" is not stated in the
+    paper.
+  - Dense answered "0.4 N" in its single sample. With one sample per question, the
+    dense/hybrid difference on q11 can't be separated from run-to-run variance.
+- **All 3 retries share one format failure.** In both modes, the first attempt was
+  prose with `[page N]` citations instead of JSON, likely copying the context labels.
+- **The retry prompt was not the cause of q11 (tested, see "Retry experiment").** Part B
+  numbers used the old retry prompt (v1), which included the failed output.
 - **Page recall is too lenient.** A page has 4-6 chunks, so "right page" is not "right
   passage". Under dense, k = 3 would miss the answer chunk for 3 questions; under hybrid,
   for none. k stays at 5 until answer accuracy at k = 3 is measured.
@@ -169,6 +174,7 @@ The summary tab is deliberately **not** RAG. A summary needs the whole paper, an
 | Threshold set below the midpoint of the gap | A wrong refusal can't be recovered; a wrong pass can still be caught by `found=false` | More LLM calls on borderline questions |
 | Threshold calibrated on a separate 16-question set | Tuning on the eval set would inflate refusal accuracy | Small set, only approximate |
 | JSON via prompt + Pydantic + citation check + 1 retry | SDK 0.3.0 has no JSON mode; validation also catches invented page numbers | One extra LLM call when the output is invalid |
+| Retry = original prompt + error + format rule, without the failed output (v2) | A retry should be an independent attempt; tested equal to v1 (retry experiment) | Kept on principle, not on measured gain; Part B numbers used v1 |
 | `[page N]` labels only | With `[S1 \| page 7]` the model cited excerpt numbers instead of pages; the validator caught it during development | n/a |
 | Retrieval uses the current question only; history is in the prompt | Appending earlier questions to the query would let off-topic questions pass the gate | Follow-ups like "what is it made of?" can be refused. Fix: LLM query rewriting (+1 call) |
 | Temperature 0.2 | Keep answers close to the retrieved text | Less varied wording |
@@ -191,6 +197,7 @@ venv/bin/python eval.py --mode dense                 # Part A + B → eval_resul
 venv/bin/python eval.py --mode hybrid                # Part A + B → eval_results_hybrid.json
 # --mode defaults to config.RETRIEVAL_MODE; Part B stops at --max-llm-calls (default 14)
 # and resumes from a per-question checkpoint. Non-dense modes reuse the dense baseline rows.
+venv/bin/python eval_retry.py --n 2 --max-llm-calls 8   # retry step only, v1 vs v2
 ```
 
 **Dataset:** 20 hand-written questions on my own paper (`eval.py: DATASET`):
@@ -226,6 +233,39 @@ needs ~39 calls, so it runs with a hard call cap and a per-question checkpoint a
 finished across two quota windows. The first 7 questions were a subset fixed before any
 results were seen; the remaining 13 were added later to cover all 20.
 
+## Retry experiment (`eval_retry.py`)
+
+**Question:** does removing the failed output from the retry prompt change the answer?
+
+- **v1 (old):** base prompt + error + the failed output.
+- **v2 (new, now the default):** base prompt + error + format instruction only.
+
+The first attempt is unchanged by this, and it failed the format in 3 of 56 first attempts (~5%).
+Re-running `eval.py` would therefore show about one retry. Instead, the experiment:
+
+1. Holds the recorded failed first attempts of hybrid q11 and q12 fixed.
+2. Rebuilds their exact prompts. This is verified: the rebuilt prompt token counts equal
+   the recorded ones (2,852 and 2,351).
+3. Samples only the retry step.
+
+Run 2026-12-04, 2 samples per case and variant:
+
+| Case | v1: valid JSON / correct | v2: valid JSON / correct |
+|---|---|---|
+| q11 | 2/2 · 0/2 | 2/2 · 0/2 |
+| q12 | 2/2 · 2/2 | 2/2 · 2/2 |
+
+What it shows:
+
+- **No measurable difference.** Both versions recover the JSON format every time.
+- **q11 stays wrong even without the failed output in the prompt** (v2 still answers
+  "≥ 1/10 of the reference"). So the earlier hypothesis that the retry carried the
+  wrong content forward is not supported.
+- **v2 is kept as the default** because it is no worse and does not depend on the failed
+  output, not because it was shown to be better.
+- **Sample size:** 2 cases × 2 samples at temperature 0.2. Rerun with
+  `eval_retry.py --n 5` to add samples.
+
 ## Known limitations and next steps
 
 - The citation check proves a cited page was in the context, not that it supports the
@@ -240,11 +280,12 @@ results were seen; the remaining 13 were added later to cover all 20.
   they scored 0.700-0.764 and the lowest in-scope score was an English question (0.693).
   Not enough data to say whether they are systematically lower.
 - Scanned PDFs need OCR; image-only pages are skipped.
-- **Retry prompt carries the failed output forward** (hybrid q11).
-  - Next change: retry from the clean prompt plus the error message only.
-  - Possibly label context excerpts differently, so the model stops writing prose with
-    `[page N]`.
-  - Measure it separately, since the current numbers use the old retry.
+- The first attempt sometimes answers in prose with `[page N]` instead of JSON (3 of
+  56 first attempts). The retry recovers the format (8/8 in the retry experiment).
+  Next to try: label excerpts differently, so the model stops copying `[page N]`.
+- Where the paper itself gives two statements (q11), the answer depends on which one
+  the model picks. A prompt rule like "if excerpts disagree, report both" is a candidate
+  change; it needs its own measurement.
 - Evidence recall depends on keyword specificity (q12's `invers` matches a partial
   statement). Passage-level gold labels would be more reliable.
 - Hybrid was evaluated on the questions that motivated it. Next: 3-5 new "why/how"
@@ -286,4 +327,5 @@ utils/gemini_handler.py prompt, JSON schema + validation + retry, baseline, summ
 utils/pdf_parser.py     old extraction, kept only as the eval baseline
 calibrate_threshold.py  threshold calibration (separate question set)
 eval.py                 baseline vs RAG evaluation → eval_results.json (dense), eval_results_hybrid.json
+eval_retry.py           controlled test of the retry prompt (v1 vs v2) → eval_retry_results.json
 ```
