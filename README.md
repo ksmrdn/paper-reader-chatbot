@@ -97,8 +97,10 @@ How to read this:
     conclusion says "≥ 1/10 reference is difficult to control" (chunk 41).
   - **Both chunks were in the top 5 in both modes** (dense ranks 3 and 4, hybrid ranks 1
     and 3).
-  - Hybrid answered "≥ 1/10 of the reference … 0.5 N"; "0.5 N" is not stated in the
-    paper.
+  - Hybrid answered "≥ 1/10 of the reference … specifically 0.5 N or more". 0.5 N
+    appears in the paper only as a row of Table 3, not as the threshold. It is a
+    plausible inference from "more than 0.4 N", but the answer omits 0.4, so the
+    keyword check marks it wrong. The answer key was not changed.
   - Dense answered "0.4 N" in its single sample. With one sample per question, the
     dense/hybrid difference on q11 can't be separated from run-to-run variance.
 - **All 3 retries share one format failure.** In both modes, the first attempt was
