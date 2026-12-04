@@ -9,8 +9,10 @@ No vector DB: one paper is ~40 chunks, so an exact numpy dot product over all
 chunks is fast and has 100% recall (no approximate index needed).
 """
 
+import math
 import os
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import List, Optional, Sequence
 
@@ -23,7 +25,9 @@ from config import (
     CHUNK_OVERLAP_RATIO,
     EMBEDDING_MODEL_PREFERENCE,
     RETRIEVAL_MIN_SCORE,
+    RETRIEVAL_MODE,
     RETRIEVAL_TOP_K,
+    RRF_C,
 )
 
 
@@ -308,42 +312,116 @@ def load_or_build_index(pdf_path: str, cache_dir: str = ".cache") -> PaperIndex:
 
 
 # ---------------------------------------------------------------------------
-# 5. Retrieval: exact top-k by dot product + refuse-before-LLM gate
+# 5. Retrieval: dense (cosine) or hybrid (cosine + BM25 fused with RRF),
+#    plus the refuse-before-LLM gate (always on the cosine score)
 # ---------------------------------------------------------------------------
+
+_TOKEN = re.compile(r"[a-z0-9]+(?:\.[0-9]+)?")  # keeps decimals like 69.8 whole
+
+
+def tokenize(text: str) -> List[str]:
+    return _TOKEN.findall(text.lower())
+
+
+class BM25:
+    """Okapi BM25 over the chunks. Default k1/b, not tuned on the eval set."""
+
+    def __init__(self, docs: Sequence[str], k1: float = 1.5, b: float = 0.75):
+        self.k1, self.b = k1, b
+        self.tf = [Counter(tokenize(d)) for d in docs]
+        self.len = np.array([sum(c.values()) for c in self.tf], dtype=np.float64)
+        self.avgdl = float(self.len.mean()) if len(docs) else 0.0
+        df = Counter(t for c in self.tf for t in c)
+        n = len(docs)
+        # +1 inside the log keeps idf positive even for very common terms
+        self.idf = {t: math.log(1 + (n - d + 0.5) / (d + 0.5)) for t, d in df.items()}
+
+    def scores(self, query: str) -> np.ndarray:
+        out = np.zeros(len(self.tf))
+        for t in tokenize(query):
+            idf = self.idf.get(t)
+            if idf is None:
+                continue
+            for i, c in enumerate(self.tf):
+                f = c.get(t, 0)
+                if f:
+                    norm = self.k1 * (1 - self.b + self.b * self.len[i] / self.avgdl)
+                    out[i] += idf * f * (self.k1 + 1) / (f + norm)
+        return out
+
+
+def _bm25(index: "PaperIndex") -> BM25:
+    if "_bm25" not in index.meta:  # built lazily, cheap (~44 chunks)
+        index.meta["_bm25"] = BM25([c.text for c in index.chunks])
+    return index.meta["_bm25"]
+
+
+def rrf_fuse(rankings: Sequence[Sequence[int]], c: int = RRF_C) -> dict:
+    """Reciprocal Rank Fusion: score(doc) = sum over lists of 1 / (c + rank)."""
+    fused: dict = {}
+    for ranking in rankings:
+        for rank, doc in enumerate(ranking, start=1):
+            fused[doc] = fused.get(doc, 0.0) + 1.0 / (c + rank)
+    return fused
+
 
 @dataclass
 class Hit:
     chunk: Chunk
-    score: float  # cosine similarity in [-1, 1]
-    rank: int     # 1-based
+    score: float                  # cosine similarity in [-1, 1] (shown in UI, used by the gate)
+    rank: int                     # 1-based, in the final (dense or fused) order
+    fused: Optional[float] = None  # RRF score in hybrid mode
 
 
 @dataclass
 class RetrievalResult:
     query: str
     hits: List[Hit]
-    top_score: float
-    accepted: bool  # False -> refuse without calling the LLM
+    top_score: float  # best cosine over ALL chunks (not the fused #1)
+    accepted: bool    # False -> refuse without calling the LLM
 
     @property
     def pages(self) -> List[int]:
         return [h.chunk.page for h in self.hits]
 
 
-def search_many(index: PaperIndex, queries: Sequence[str], k: int = RETRIEVAL_TOP_K) -> List[List[Hit]]:
+def search_many(
+    index: PaperIndex,
+    queries: Sequence[str],
+    k: int = RETRIEVAL_TOP_K,
+    mode: str = RETRIEVAL_MODE,
+) -> List[List[Hit]]:
     """Top-k chunks for each query. One embedding call for all queries."""
+    return [hits for hits, _ in _search(index, queries, k, mode)]
+
+
+def _search(index: PaperIndex, queries: Sequence[str], k: int, mode: str):
+    if mode not in ("dense", "hybrid"):
+        raise ValueError(f"unknown retrieval mode {mode!r}")
     # Same model as indexing, query-side task type.
     q = embed_texts(queries, index.embedding_model, "retrieval_query")  # (n_q, dim)
-    scores = q @ index.vectors.T                                          # (n_q, n_chunks) cosine
+    cos = q @ index.vectors.T                                             # (n_q, n_chunks)
     k = min(k, len(index.chunks))
-    results = []
-    for row in scores:
-        top = np.argsort(-row)[:k]
-        results.append([
-            Hit(chunk=index.chunks[i], score=float(row[i]), rank=r)
-            for r, i in enumerate(top, start=1)
-        ])
-    return results
+    out = []
+    for query, row in zip(queries, cos):
+        dense_order = list(np.argsort(-row))
+        fused = None
+        if mode == "dense":
+            order = dense_order
+        else:
+            bm = _bm25(index).scores(query)
+            # Only chunks with a lexical match enter the BM25 list, so a query with no
+            # shared words (e.g. Indonesian vs an English paper) mostly keeps the dense order.
+            bm_order = [i for i in np.argsort(-bm) if bm[i] > 0]
+            fused = rrf_fuse([dense_order, bm_order])
+            order = sorted(fused, key=lambda i: -fused[i])
+        hits = [
+            Hit(chunk=index.chunks[i], score=float(row[i]), rank=r,
+                fused=None if fused is None else round(fused[i], 5))
+            for r, i in enumerate(order[:k], start=1)
+        ]
+        out.append((hits, float(row.max())))
+    return out
 
 
 def retrieve(
@@ -351,9 +429,9 @@ def retrieve(
     query: str,
     k: int = RETRIEVAL_TOP_K,
     min_score: float = RETRIEVAL_MIN_SCORE,
+    mode: str = RETRIEVAL_MODE,
 ) -> RetrievalResult:
-    hits = search_many(index, [query], k)[0]
-    top = hits[0].score if hits else float("-inf")
+    hits, top = _search(index, [query], k, mode)[0]
     return RetrievalResult(query=query, hits=hits, top_score=top, accepted=top >= min_score)
 
 

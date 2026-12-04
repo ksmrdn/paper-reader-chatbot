@@ -4,88 +4,124 @@ A Streamlit chatbot that answers questions about one uploaded academic paper, wi
 page citations, and refuses when the paper does not contain the answer.
 
 The first version sent only the first 3,000 characters of the paper to Gemini, so the
-model could only see about two-thirds of page 1 (3,000 of its 4,584 characters). This version retrieves the relevant
-passages from the whole paper (retrieval-augmented generation, RAG), returns a
-validated JSON answer with page citations, and is measured against the old behaviour
-with `eval.py`.
+model could only see about two-thirds of page 1 (3,000 of its 4,584 characters). This
+version retrieves the relevant passages from the whole paper (retrieval-augmented
+generation, RAG). Retrieval is hybrid: embedding similarity plus BM25 keyword matching,
+fused with Reciprocal Rank Fusion. The app returns a validated JSON answer with page
+citations, and is measured against the old behaviour with `eval.py`.
 
 ## Results
 
 All numbers below come from `eval.py` against an 8-page IEEE paper
-(`gemini-2.5-flash-lite`, `gemini-embedding-2`, k = 5, threshold 0.60). The answer part
-ran in two sessions because of the free-tier quota: 7 questions on 2026-12-01 and 13 on
-2026-12-03. Code, prompt, model and temperature were the same in both sessions. Each
-record in `eval_results.json` carries its `run_date`.
+(`gemini-2.5-flash-lite`, `gemini-embedding-2`, k = 5, threshold 0.60, temperature 0.2).
+Two retrieval modes were evaluated on the same 20 questions:
+
+- **dense:** cosine similarity only. Results in `eval_results.json`.
+- **hybrid:** cosine + BM25 fused with Reciprocal Rank Fusion; the app default. Results
+  in `eval_results_hybrid.json`.
+
+The answer part ran across several days because of the free-tier quota:
+
+- Baseline and dense: 2026-12-01 and 2026-12-03.
+- Hybrid: 2026-12-03 and 2026-12-04, reusing the baseline rows, since the baseline does
+  not use retrieval.
+
+Code, prompt, model and temperature were the same throughout. Each record carries its
+`run_date`.
 
 **Part A: retrieval, all 20 questions, no LLM calls**
 
-| Metric (15 in-scope questions unless noted) | @1 | @3 | @5 |
-|---|---|---|---|
-| Page recall: a top-k chunk is on a gold page | 10/15 | 15/15 | 15/15 |
-| Evidence recall: a top-k chunk is on a gold page **and** contains the answer keywords | 6/15 | 12/15 | 15/15 |
+| Metric (15 in-scope questions) | Dense @1 · @3 · @5 | Hybrid @1 · @3 · @5 |
+|---|---|---|
+| Page recall: a top-k chunk is on a gold page | 10 · 15 · 15 | 11 · 15 · 15 |
+| Evidence recall: a top-k chunk is on a gold page **and** contains the answer keywords | 6 · 12 · 15 | **8 · 15 · 15** |
+| MRR@5 (page level) | 0.822 | 0.867 |
 
-| Metric | Result |
+| Gate metric (same in both modes; the gate uses cosine) | Result |
 |---|---|
-| MRR@5 (page level) | 0.822 |
 | Off-topic questions refused by the score gate | 2/2 |
 | Same-domain questions the paper can't answer, refused by the gate | 0/3 |
 | In-scope questions wrongly refused by the gate | 0/15 |
 | In-scope answers present in the baseline's first 3,000 chars | 3/15 |
 
-**Part B: answers, all 20 questions, baseline vs RAG**
+Per question, hybrid moved the answer chunk up for 5 questions (q02, q03, q10, q11,
+q14) and down for none, including all 3 Indonesian questions.
 
-| Metric | Baseline (`[:3000]`) | RAG |
-|---|---|---|
-| Correct answer (15 in-scope) | 3/15 | **14/15** |
-| Citation points to a gold page | 3/15 | 14/15 |
-| Wrong "not in the paper" (in-scope) | 11/15 | 1/15 |
-| Confident but wrong (`found=true`, wrong answer) | 1/15 | 0/15 |
-| Correct refusal (5 out-of-scope) | 5/5 | 5/5 |
-| LLM calls (20 questions) | 20 | 19 |
-| Retries / invalid JSON after retry | 0 / 0 | 1 / 0 |
-| Prompt tokens, total over 20 questions | 17,746 | 23,216 |
-| Prompt tokens, mean per question that called the LLM | 887 (n = 20) | 1,290 (n = 18) |
-| Latency, median / max | 0.66 s / 4.25 s | 1.44 s / 5.18 s |
+**Part B: answers, all 20 questions**
+
+| Metric | Baseline (`[:3000]`) | RAG dense | RAG hybrid |
+|---|---|---|---|
+| Correct answer (15 in-scope) | 3/15 | **14/15** | **14/15** |
+| Citation points to a gold page | 3/15 | 14/15 | 15/15 |
+| Wrong "not in the paper" (in-scope) | 11/15 | 1/15 (q12) | 0/15 |
+| Confident but wrong (`found=true`, wrong answer) | 1/15 (q14) | 0/15 | 1/15 (q11) |
+| Correct refusal (5 out-of-scope) | 5/5 | 5/5 | 5/5 |
+| LLM calls (20 questions) | 20 | 19 | 20 |
+| Retries / invalid JSON after retry | 0 / 0 | 1 / 0 | 2 / 0 |
+| Prompt tokens, total over 20 questions | 17,746 | 23,216 | 24,857 |
+| Prompt tokens, mean per question that called the LLM | 887 (n = 20) | 1,290 (n = 18) | 1,381 (n = 18) |
+| Latency, median / max | 0.66 s / 4.25 s | 1.44 s / 5.18 s | 1.40 s / 3.12 s |
 
 How to read this:
 
-- **The baseline answers correctly only when the answer is in its context.** Its 3
-  correct answers (q01, q02, q03) are exactly the 3 questions whose answers appear in the
-  first 3,000 characters.
-- **The baseline wrongly refused 11 questions.** Their answers are in the paper, but
-  the baseline only saw part of page 1, so "the paper does not state" is a false claim
-  about the paper.
-- **The baseline answered confidently but wrongly on the tilt-angle sensor question
-  (q14).** It returned `found=true`, cited page 1, and named only "the sensor that reads
-  the feedback system". The paper names a rotary encoder on page 6, and RAG answered that
-  with a page-6 citation.
+- **RAG vs baseline.** The baseline answers correctly only when the answer is in its
+  context. Its 3 correct answers (q01, q02, q03) are exactly the 3 questions whose answers
+  appear in the first 3,000 characters.
+- **The baseline wrongly refused 11 questions.** Their answers are in the paper, but it
+  only saw part of page 1, so "the paper does not state" is a false claim about the
+  paper.
+- **Baseline q14 is confident but wrong.** It returned `found=true`, cited page 1, and
+  named only "the sensor that reads the feedback system". The paper names a rotary
+  encoder on page 6; both RAG modes answered that with a page-6 citation.
 - **The citation check did not catch q14:** page 1 was in the baseline's context, so the
   citation was valid. The check only verifies that a cited page was in the context, not
   that the page supports the claim. Faithfulness is not measured here.
-- **RAG's one miss (q12, "why is a cascade PID needed?") is a retrieval miss.**
+- **Dense vs hybrid: answer accuracy is tied (14/15 each).** The claim is limited to
+  better retrieval (evidence recall@3 15/15 vs 12/15) and citations, not to better
+  answers.
+- **Each mode fails on a different question, and the failures are of different kinds.**
+  - Dense's miss is a refusal (q12).
+  - Hybrid's miss is a confident wrong answer (q11), which is arguably worse.
+- **Dense q12 ("why is a cascade PID needed?") is a retrieval miss.**
   - The explicit sentence ("cascade PID control is needed for double dynamics invers",
-    page 8) is in the chunk ranked 10th.
-  - The top 5 only had a partial statement on page 6, and the model answered
-    `found=false`.
-  - Page recall counted q12 as a hit because another chunk of page 8 was retrieved, and
-    evidence recall did too because the keyword `invers` also matches the partial page-6
-    text.
-  - Both retrieval metrics overstate q12. The answer key was not changed after seeing
-    this.
-- **Page recall was too lenient.** A page has 4-6 chunks, so "right page" is not "right
-  passage". With evidence recall, k = 3 would miss the answer chunk for 3 questions (q02,
-  q03, q10), which supports keeping k = 5.
-- **Cost:** RAG uses +31% prompt tokens in total (+45% per LLM call), because each call
-  carries ~5 chunks. Gate refusals partly offset this: 2 questions cost 0 LLM calls. RAG
-  adds about +0.8 s median latency (query embedding plus a longer prompt). The maxima are
-  single outliers: the baseline's 4.25 s came right after a rate-limit wait; RAG's 5.18 s
-  (q06) has no recorded cause.
+    page 8) is in chunk 40, ranked 10th; the model answered `found=false`.
+  - Hybrid moved chunk 40 to rank 5: it is BM25's #1 for this question, matching
+    "cascade", "PID", "needed" and "controller". The answer became correct, with
+    citations p6 + p8.
+  - Both recall metrics count dense q12 as a hit: another page-8 chunk was retrieved,
+    and the keyword `invers` also matches a partial statement on page 6. The answer key
+    was not changed after seeing this.
+- **Hybrid q11 is a generation failure, not a retrieval one.**
+  - The chunk with the answer ("more oscillation when given more than 0.4 N") was ranked
+    1st.
+  - The first attempt was prose instead of JSON. The retry prompt includes that output,
+    and the retry kept its content ("≥ 1/10 of the reference", from the conclusion) and
+    added "0.5 N", which the paper does not state.
+- **All 3 retries share one cause.** In both modes, the first attempt was prose with
+  `[page N]` citations, which likely copies the context labels. Fixing the retry prompt
+  is the next change (see below). It is not part of these numbers.
+- **Page recall is too lenient.** A page has 4-6 chunks, so "right page" is not "right
+  passage". Under dense, k = 3 would miss the answer chunk for 3 questions; under hybrid,
+  for none. k stays at 5 until answer accuracy at k = 3 is measured.
+- **Cost.**
+  - RAG uses +31% (dense) and +40% (hybrid) prompt tokens in total vs the baseline.
+    Hybrid is +7% vs dense; its prompt adds no tokens, so the difference comes from
+    which chunks are retrieved and the extra retry.
+  - Gate refusals cost 0 LLM calls (2 questions).
+  - Median latency is about +0.7-0.8 s vs the baseline (query embedding plus a longer
+    prompt).
+  - The maxima are single outliers: the baseline's 4.25 s came right after a rate-limit
+    wait; dense's 5.18 s (q06) has no recorded cause.
 - **Limits of this evaluation:**
   - 15 in-scope questions, so one question moves a rate by about 7 points.
-  - A single answer per question at temperature 0.2, run across two dates.
+  - One answer per question, run across several dates; the q11/q12 swap may be
+    run-to-run variance.
+  - BM25 was added because of q12 and tested on the same questions; defaults `k1 = 1.5`,
+    `b = 0.75`, `c = 60` were used and not tuned. A fresh question set is needed to rule
+    out overfitting.
   - Correctness is keyword-based.
   - The baseline also uses the old, column-mixing text extraction, so the gap includes
-    the extraction fix, not only retrieval.
+    the extraction fix.
 
 ## Architecture
 
@@ -97,9 +133,11 @@ INDEXING (once per uploaded PDF)
                              never cross a page                       + model name
 
 QUERY (each question)
-  question ──► embed (same model, retrieval_query) ──► scores = vectors · q ──► top-5
+  question ──► embed (same model, retrieval_query) ──► cosine = vectors · q ──► ranking 1
+          └──► BM25 over chunk text (only chunks with score > 0) ─────────────► ranking 2
+                       RRF: Σ 1 / (60 + rank) over both rankings ──► top-5 chunks
                                                                            │
-                         top-1 score < 0.60 ? ── yes ──► refuse, no LLM call
+             best cosine over ALL chunks < 0.60 ? ── yes ──► refuse, no LLM call
                                                                            │ no
   prompt: rules + [page N] excerpts + last 3 turns + question ──► Gemini (T = 0.2)
                                                                            │
@@ -122,7 +160,11 @@ The summary tab is deliberately **not** RAG. A summary needs the whole paper, an
 | Chunks never cross a page | Every chunk has exactly one page number for citations and Recall@k | A sentence across a page break is split |
 | Embedding model picked at runtime via `genai.list_models()` (`embedContent`) | No hard-coded model that may disappear; override with `EMBEDDING_MODEL` | Different model → different scores → the threshold must be re-calibrated |
 | No vector DB: exact `numpy` dot product over unit vectors | 44 × 3072 vectors; exact search is instant and has 100% recall | Would need an ANN index (HNSW/IVF) for thousands of documents |
-| k = 5 | Evidence recall@3 is 12/15 vs 15/15 at k = 5; context size similar to the old baseline | +31% prompt tokens in total vs baseline; q12's answer chunk was still at rank 10 |
+| k = 5 | Under dense, evidence recall@3 was 12/15 vs 15/15 at k = 5; context size similar to the old baseline | +40% prompt tokens vs baseline. Under hybrid, evidence recall@3 is 15/15, so k = 3 is worth measuring (not done) |
+| Hybrid retrieval: cosine + BM25, fused with RRF (`c = 60`) | Embeddings rank by topic; BM25 rewards exact words and numbers ("cascade", "needed", "0.4"). RRF needs no score calibration between the two | +7% prompt tokens vs dense in this eval; answer accuracy tied; BM25 chosen after seeing q12 (overfitting risk) |
+| BM25 ranking only includes chunks with a lexical match | An Indonesian question shares almost no words with the English paper; ranking every chunk would add noise to the fusion | Cross-language questions get little help from BM25 (none of the 3 got worse) |
+| Gate stays on the best cosine, not the fused rank | RRF scores have no absolute scale, so a fixed threshold would be meaningless; keeps the calibrated 0.60 valid | The gate and the ranking use different signals |
+| Own BM25 (~30 lines), default `k1 = 1.5`, `b = 0.75` | No new dependency; defaults avoid tuning on the eval set | Not tuned; no stemming or stopword list |
 | Score gate at 0.60, refuse before the LLM | Cheapest signal for off-topic questions; saves an LLM call | Cannot catch same-domain unanswerable questions (they score like real ones). Those rely on the LLM's `found=false` |
 | Threshold set below the midpoint of the gap | A wrong refusal can't be recovered; a wrong pass can still be caught by `found=false` | More LLM calls on borderline questions |
 | Threshold calibrated on a separate 16-question set | Tuning on the eval set would inflate refusal accuracy | Small set, only approximate |
@@ -144,8 +186,11 @@ real ones, which is why there are two layers of refusal (score gate + `found=fal
 ## Evaluation method
 
 ```bash
-venv/bin/python eval.py --retrieval-only   # Part A only, 0 LLM calls
-venv/bin/python eval.py                    # Part A + Part B (cap: --max-llm-calls, default 14; checkpointed)
+venv/bin/python eval.py --retrieval-only             # Part A only, 0 LLM calls
+venv/bin/python eval.py --mode dense                 # Part A + B → eval_results.json
+venv/bin/python eval.py --mode hybrid                # Part A + B → eval_results_hybrid.json
+# --mode defaults to config.RETRIEVAL_MODE; Part B stops at --max-llm-calls (default 14)
+# and resumes from a per-question checkpoint. Non-dense modes reuse the dense baseline rows.
 ```
 
 **Dataset:** 20 hand-written questions on my own paper (`eval.py: DATASET`):
@@ -195,9 +240,15 @@ results were seen; the remaining 13 were added later to cover all 20.
   they scored 0.700-0.764 and the lowest in-scope score was an English question (0.693).
   Not enough data to say whether they are systematically lower.
 - Scanned PDFs need OCR; image-only pages are skipped.
-- Multi-sentence "why" answers can sit outside the top 5 (q12, rank 10). Next to try:
-  reranking a larger candidate set, or hybrid BM25 + embedding retrieval. Measure both
-  with evidence recall and with passage-level gold labels instead of keywords.
+- **Retry prompt carries the failed output forward** (hybrid q11).
+  - Next change: retry from the clean prompt plus the error message only.
+  - Possibly label context excerpts differently, so the model stops writing prose with
+    `[page N]`.
+  - Measure it separately, since the current numbers use the old retry.
+- Evidence recall depends on keyword specificity (q12's `invers` matches a partial
+  statement). Passage-level gold labels would be more reliable.
+- Hybrid was evaluated on the questions that motivated it. Next: 3-5 new "why/how"
+  questions to check for overfitting, and answer accuracy at k = 3.
 - Next to measure: repeated runs per question (variance), and a larger question set.
 
 ## Setup
@@ -230,9 +281,9 @@ venv/bin/python eval.py                       # evaluation (see above)
 ```
 app.py                  Streamlit UI: upload → index, chat with citations, summary
 config.py               models, chunking, k, threshold (with calibration notes), prompts
-utils/rag.py            extraction, chunking, embedding, index cache, retrieval + gate
+utils/rag.py            extraction, chunking, embedding, index cache, BM25 + RRF, retrieval + gate
 utils/gemini_handler.py prompt, JSON schema + validation + retry, baseline, summary
 utils/pdf_parser.py     old extraction, kept only as the eval baseline
 calibrate_threshold.py  threshold calibration (separate question set)
-eval.py                 baseline vs RAG evaluation → eval_results.json
+eval.py                 baseline vs RAG evaluation → eval_results.json (dense), eval_results_hybrid.json
 ```

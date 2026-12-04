@@ -12,7 +12,7 @@ import sys
 import google.generativeai as genai
 from dotenv import load_dotenv
 
-from utils.rag import build_index, search_many
+from utils.rag import load_or_build_index, search_many
 
 # (question, page that contains the answer)
 IN_SCOPE = [
@@ -46,7 +46,7 @@ def main() -> None:
     load_dotenv()
     genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
     path = sys.argv[1] if len(sys.argv) > 1 else "temp_Rachmad K_IEEE_IES.pdf"
-    index = build_index(path)
+    index = load_or_build_index(path)
     print(f"model={index.embedding_model}  chunks={len(index.chunks)}\n")
 
     groups = [
@@ -56,7 +56,9 @@ def main() -> None:
     ]
     rows = []
     for label, questions, gold_pages in groups:
-        for q, gold, hits in zip(questions, gold_pages, search_many(index, questions)):
+        # mode="dense": the gate is defined on cosine, so hits[0].score must be the best
+        # cosine. In hybrid mode hits[0] is the fused #1, which may have a lower cosine.
+        for q, gold, hits in zip(questions, gold_pages, search_many(index, questions, mode="dense")):
             pages = [h.chunk.page for h in hits]
             in_top5 = "" if gold is None else ("ok" if gold in pages else "MISS")
             rows.append((hits[0].score, label, q, pages, gold, in_top5))

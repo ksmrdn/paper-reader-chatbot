@@ -12,14 +12,14 @@ For what the app does and how it is evaluated, see [README.md](README.md).
 
 | Model | Limit |
 |---|---|
-| `gemini-2.5-flash-lite` (generation) | 20 requests per day, reset at midnight Pacific time (15:00 WIB) |
+| `gemini-2.5-flash-lite` (generation) | 20 requests per day, reset at midnight Pacific time: 15:00 WIB in winter, 14:00 WIB during US daylight saving time (mid-March to early November) |
 | `gemini-embedding-2` | 100 embed requests per minute; each text in a batch counts as one request |
 
 What this means in practice:
 
 - Indexing one paper uses about one embed request per chunk (44 for the 8-page test paper).
 - Questions refused by the score gate cost no generation request.
-- `eval.py` Part B needs ~39 generation requests for all 20 questions. It stops at `--max-llm-calls` (default 14) and is checkpointed, so it resumes in the next quota window.
+- `eval.py` Part B needs ~39 generation requests for all 20 questions in dense mode (baseline + RAG). Hybrid mode needs ~20, because it reuses the dense baseline rows. It stops at `--max-llm-calls` (default 14) and is checkpointed, so it resumes in the next quota window.
 - Check your current limits in AI Studio, since they can change.
 
 ## 2. Create the environment
@@ -62,7 +62,8 @@ Run from the project root.
 venv/bin/python -m utils.rag path/to/paper.pdf
 
 # Retrieval-only evaluation on the test paper (0 generation requests)
-venv/bin/python eval.py --retrieval-only
+venv/bin/python eval.py --retrieval-only               # mode from config.RETRIEVAL_MODE (hybrid)
+venv/bin/python eval.py --retrieval-only --mode dense
 ```
 
 ## 5. Run the app

@@ -29,6 +29,7 @@ from config import (
     EXPLANATION_LEVELS,
     GEMINI_MODEL,
     HISTORY_TURNS,
+    RETRIEVAL_MODE,
     SUMMARY_MAX_CHARS,
     TEMPERATURE,
 )
@@ -210,10 +211,11 @@ Return ONLY one JSON object, no markdown fences, with exactly these keys:
         depth: str = "detailed_analysis",
         use_history: bool = True,
         remember: bool = True,
+        mode: str = RETRIEVAL_MODE,
     ) -> AnswerResult:
         """RAG answer. Retrieval uses the current question only (see README)."""
         t0 = time.perf_counter()
-        retrieval = retrieve(index, question)
+        retrieval = retrieve(index, question, mode=mode)
         if not retrieval.accepted:
             result = AnswerResult(
                 answer=RagAnswer(answer=REFUSAL_TEXT, found=False),

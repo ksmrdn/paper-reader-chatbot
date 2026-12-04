@@ -1,0 +1,1522 @@
+{
+  "meta": {
+    "pdf": "temp_Rachmad K_IEEE_IES.pdf",
+    "llm": "gemini-2.5-flash-lite",
+    "embedding_model": "models/gemini-embedding-2",
+    "chunks": 44,
+    "top_k": 5,
+    "threshold": 0.6,
+    "mode": "hybrid",
+    "rrf_c": 60,
+    "date": "2026-12-04 15:12",
+    "llm_subset": [
+      "q01",
+      "q04",
+      "q09",
+      "q11",
+      "q14",
+      "o03",
+      "o04",
+      "q02",
+      "q03",
+      "q05",
+      "q06",
+      "q07",
+      "q08",
+      "q10",
+      "q12",
+      "q13",
+      "q15",
+      "o01",
+      "o02",
+      "o05"
+    ]
+  },
+  "part_a_retrieval": {
+    "summary": {
+      "recall@1": "11/15",
+      "recall@3": "15/15",
+      "recall@5": "15/15",
+      "evidence_recall@1": "8/15",
+      "evidence_recall@3": "15/15",
+      "evidence_recall@5": "15/15",
+      "mrr@5": 0.867,
+      "gate_refused_out_of_scope": "2/5",
+      "gate_refused_in_scope (wrong)": "0/15",
+      "in_scope_top1_min": 0.6932,
+      "out_of_scope_top1_max": 0.723,
+      "baseline_ctx_contains_answer": "3/15"
+    },
+    "rows": [
+      {
+        "qid": "q01",
+        "in_scope": true,
+        "top_score": 0.7105,
+        "retrieved_pages": [
+          1,
+          1,
+          1,
+          1,
+          3
+        ],
+        "retrieved_chunks": [
+          3,
+          2,
+          4,
+          1,
+          15
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          1
+        ],
+        "recall@1": true,
+        "evidence_recall@1": true,
+        "recall@3": true,
+        "evidence_recall@3": true,
+        "recall@5": true,
+        "evidence_recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": true,
+        "evidence_rank@10": 1
+      },
+      {
+        "qid": "q02",
+        "in_scope": true,
+        "top_score": 0.7432,
+        "retrieved_pages": [
+          6,
+          1,
+          3,
+          6,
+          1
+        ],
+        "retrieved_chunks": [
+          32,
+          1,
+          15,
+          28,
+          4
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          1,
+          6
+        ],
+        "recall@1": true,
+        "evidence_recall@1": false,
+        "recall@3": true,
+        "evidence_recall@3": true,
+        "recall@5": true,
+        "evidence_recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": true,
+        "evidence_rank@10": 2
+      },
+      {
+        "qid": "q03",
+        "in_scope": true,
+        "top_score": 0.7246,
+        "retrieved_pages": [
+          1,
+          4,
+          1,
+          1,
+          8
+        ],
+        "retrieved_chunks": [
+          1,
+          17,
+          4,
+          0,
+          42
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          1
+        ],
+        "recall@1": true,
+        "evidence_recall@1": false,
+        "recall@3": true,
+        "evidence_recall@3": true,
+        "recall@5": true,
+        "evidence_recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": true,
+        "evidence_rank@10": 3
+      },
+      {
+        "qid": "q04",
+        "in_scope": true,
+        "top_score": 0.7775,
+        "retrieved_pages": [
+          4,
+          4,
+          2,
+          4,
+          6
+        ],
+        "retrieved_chunks": [
+          19,
+          18,
+          9,
+          17,
+          31
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          4
+        ],
+        "recall@1": true,
+        "evidence_recall@1": true,
+        "recall@3": true,
+        "evidence_recall@3": true,
+        "recall@5": true,
+        "evidence_recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": false,
+        "evidence_rank@10": 1
+      },
+      {
+        "qid": "q05",
+        "in_scope": true,
+        "top_score": 0.6932,
+        "retrieved_pages": [
+          4,
+          4,
+          4,
+          3,
+          6
+        ],
+        "retrieved_chunks": [
+          19,
+          17,
+          18,
+          11,
+          27
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          4
+        ],
+        "recall@1": true,
+        "evidence_recall@1": true,
+        "recall@3": true,
+        "evidence_recall@3": true,
+        "recall@5": true,
+        "evidence_recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": false,
+        "evidence_rank@10": 1
+      },
+      {
+        "qid": "q06",
+        "in_scope": true,
+        "top_score": 0.7436,
+        "retrieved_pages": [
+          6,
+          6,
+          7,
+          6,
+          3
+        ],
+        "retrieved_chunks": [
+          31,
+          30,
+          37,
+          32,
+          13
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          6
+        ],
+        "recall@1": true,
+        "evidence_recall@1": true,
+        "recall@3": true,
+        "evidence_recall@3": true,
+        "recall@5": true,
+        "evidence_recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": false,
+        "evidence_rank@10": 1
+      },
+      {
+        "qid": "q07",
+        "in_scope": true,
+        "top_score": 0.7768,
+        "retrieved_pages": [
+          8,
+          7,
+          6,
+          8,
+          8
+        ],
+        "retrieved_chunks": [
+          41,
+          37,
+          32,
+          40,
+          38
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          7
+        ],
+        "recall@1": false,
+        "evidence_recall@1": false,
+        "recall@3": true,
+        "evidence_recall@3": true,
+        "recall@5": true,
+        "evidence_recall@5": true,
+        "reciprocal_rank": 0.5,
+        "answer_in_baseline_ctx": false,
+        "evidence_rank@10": 2
+      },
+      {
+        "qid": "q08",
+        "in_scope": true,
+        "top_score": 0.7443,
+        "retrieved_pages": [
+          6,
+          7,
+          6,
+          1,
+          3
+        ],
+        "retrieved_chunks": [
+          32,
+          36,
+          30,
+          1,
+          15
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          7
+        ],
+        "recall@1": false,
+        "evidence_recall@1": false,
+        "recall@3": true,
+        "evidence_recall@3": true,
+        "recall@5": true,
+        "evidence_recall@5": true,
+        "reciprocal_rank": 0.5,
+        "answer_in_baseline_ctx": false,
+        "evidence_rank@10": 2
+      },
+      {
+        "qid": "q09",
+        "in_scope": true,
+        "top_score": 0.7782,
+        "retrieved_pages": [
+          7,
+          6,
+          7,
+          7,
+          6
+        ],
+        "retrieved_chunks": [
+          33,
+          32,
+          34,
+          36,
+          31
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          7
+        ],
+        "recall@1": true,
+        "evidence_recall@1": true,
+        "recall@3": true,
+        "evidence_recall@3": true,
+        "recall@5": true,
+        "evidence_recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": false,
+        "evidence_rank@10": 1
+      },
+      {
+        "qid": "q10",
+        "in_scope": true,
+        "top_score": 0.7327,
+        "retrieved_pages": [
+          6,
+          8,
+          8,
+          7,
+          3
+        ],
+        "retrieved_chunks": [
+          32,
+          38,
+          40,
+          36,
+          15
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          8
+        ],
+        "recall@1": false,
+        "evidence_recall@1": false,
+        "recall@3": true,
+        "evidence_recall@3": true,
+        "recall@5": true,
+        "evidence_recall@5": true,
+        "reciprocal_rank": 0.5,
+        "answer_in_baseline_ctx": false,
+        "evidence_rank@10": 2
+      },
+      {
+        "qid": "q11",
+        "in_scope": true,
+        "top_score": 0.756,
+        "retrieved_pages": [
+          8,
+          8,
+          8,
+          8,
+          7
+        ],
+        "retrieved_chunks": [
+          40,
+          39,
+          41,
+          38,
+          37
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          8
+        ],
+        "recall@1": true,
+        "evidence_recall@1": true,
+        "recall@3": true,
+        "evidence_recall@3": true,
+        "recall@5": true,
+        "evidence_recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": false,
+        "evidence_rank@10": 1
+      },
+      {
+        "qid": "q12",
+        "in_scope": true,
+        "top_score": 0.7461,
+        "retrieved_pages": [
+          7,
+          6,
+          6,
+          8,
+          8
+        ],
+        "retrieved_chunks": [
+          37,
+          32,
+          30,
+          41,
+          40
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          6,
+          8
+        ],
+        "recall@1": false,
+        "evidence_recall@1": false,
+        "recall@3": true,
+        "evidence_recall@3": true,
+        "recall@5": true,
+        "evidence_recall@5": true,
+        "reciprocal_rank": 0.5,
+        "answer_in_baseline_ctx": false,
+        "evidence_rank@10": 3
+      },
+      {
+        "qid": "q13",
+        "in_scope": true,
+        "top_score": 0.7642,
+        "retrieved_pages": [
+          3,
+          3,
+          1,
+          8,
+          7
+        ],
+        "retrieved_chunks": [
+          13,
+          14,
+          0,
+          38,
+          37
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          3,
+          7,
+          8
+        ],
+        "recall@1": true,
+        "evidence_recall@1": false,
+        "recall@3": true,
+        "evidence_recall@3": true,
+        "recall@5": true,
+        "evidence_recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": false,
+        "evidence_rank@10": 2
+      },
+      {
+        "qid": "q14",
+        "in_scope": true,
+        "top_score": 0.6998,
+        "retrieved_pages": [
+          6,
+          1,
+          1,
+          3,
+          1
+        ],
+        "retrieved_chunks": [
+          30,
+          1,
+          0,
+          13,
+          4
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          6
+        ],
+        "recall@1": true,
+        "evidence_recall@1": true,
+        "recall@3": true,
+        "evidence_recall@3": true,
+        "recall@5": true,
+        "evidence_recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": false,
+        "evidence_rank@10": 1
+      },
+      {
+        "qid": "q15",
+        "in_scope": true,
+        "top_score": 0.7006,
+        "retrieved_pages": [
+          7,
+          6,
+          7,
+          6,
+          4
+        ],
+        "retrieved_chunks": [
+          36,
+          32,
+          37,
+          30,
+          19
+        ],
+        "gate_pass": true,
+        "gold_pages": [
+          6,
+          7
+        ],
+        "recall@1": true,
+        "evidence_recall@1": true,
+        "recall@3": true,
+        "evidence_recall@3": true,
+        "recall@5": true,
+        "evidence_recall@5": true,
+        "reciprocal_rank": 1.0,
+        "answer_in_baseline_ctx": false,
+        "evidence_rank@10": 1
+      },
+      {
+        "qid": "o01",
+        "in_scope": false,
+        "top_score": 0.5342,
+        "retrieved_pages": [
+          3,
+          4,
+          2,
+          3,
+          7
+        ],
+        "retrieved_chunks": [
+          11,
+          19,
+          6,
+          12,
+          33
+        ],
+        "gate_pass": false
+      },
+      {
+        "qid": "o02",
+        "in_scope": false,
+        "top_score": 0.5217,
+        "retrieved_pages": [
+          3,
+          4,
+          6,
+          4,
+          3
+        ],
+        "retrieved_chunks": [
+          16,
+          18,
+          30,
+          17,
+          15
+        ],
+        "gate_pass": false
+      },
+      {
+        "qid": "o03",
+        "in_scope": false,
+        "top_score": 0.723,
+        "retrieved_pages": [
+          1,
+          1,
+          4,
+          4,
+          1
+        ],
+        "retrieved_chunks": [
+          0,
+          1,
+          18,
+          17,
+          4
+        ],
+        "gate_pass": true
+      },
+      {
+        "qid": "o04",
+        "in_scope": false,
+        "top_score": 0.6047,
+        "retrieved_pages": [
+          1,
+          4,
+          1,
+          4,
+          6
+        ],
+        "retrieved_chunks": [
+          1,
+          18,
+          0,
+          17,
+          30
+        ],
+        "gate_pass": true
+      },
+      {
+        "qid": "o05",
+        "in_scope": false,
+        "top_score": 0.7005,
+        "retrieved_pages": [
+          3,
+          6,
+          7,
+          3,
+          7
+        ],
+        "retrieved_chunks": [
+          13,
+          32,
+          33,
+          12,
+          34
+        ],
+        "gate_pass": true
+      }
+    ]
+  },
+  "part_b_answers": {
+    "summary": {
+      "baseline": {
+        "answer_correct (in-scope)": "3/15",
+        "citation_hit (in-scope)": "3/15",
+        "false_refusal (in-scope)": "11/15",
+        "correct_refusal (out-of-scope)": "5/5",
+        "llm_calls": 20,
+        "retries": 0,
+        "invalid_after_retry": 0,
+        "prompt_tokens_mean": 887,
+        "output_tokens_mean": 36,
+        "latency_median_s": 0.66,
+        "latency_max_s": 4.25
+      },
+      "rag": {
+        "answer_correct (in-scope)": "14/15",
+        "citation_hit (in-scope)": "15/15",
+        "false_refusal (in-scope)": "0/15",
+        "correct_refusal (out-of-scope)": "5/5",
+        "llm_calls": 20,
+        "retries": 2,
+        "invalid_after_retry": 0,
+        "prompt_tokens_mean": 1243,
+        "output_tokens_mean": 45,
+        "latency_median_s": 1.4,
+        "latency_max_s": 3.12
+      }
+    },
+    "rag": [
+      {
+        "qid": "q01",
+        "question": "According to police data, what percentage of traffic accidents were motorcycle accidents?",
+        "in_scope": true,
+        "found": true,
+        "answer": "According to police data, 71.88 percent of traffic accidents were motorcycle accidents.",
+        "citations": [
+          1
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.57,
+        "run_date": "2026-12-03",
+        "last_error": null,
+        "raw_outputs": [
+          "{\"answer\": \"According to police data, 71.88 percent of traffic accidents were motorcycle accidents.\", \"citations\": [1], \"found\": true}"
+        ],
+        "prompt_tokens": 1182,
+        "output_tokens": 34,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q04",
+        "question": "What is the mass of the gyro listed in the rig parameters?",
+        "in_scope": true,
+        "found": true,
+        "answer": "The mass of the gyro is listed as 1.4 Kg in the rig parameters.",
+        "citations": [
+          4
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.211,
+        "run_date": "2026-12-03",
+        "last_error": null,
+        "raw_outputs": [
+          "{\n  \"answer\": \"The mass of the gyro is listed as 1.4 Kg in the rig parameters.\",\n  \"citations\": [\n    4\n  ],\n  \"found\": true\n}"
+        ],
+        "prompt_tokens": 1363,
+        "output_tokens": 45,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q09",
+        "question": "What gain margin did the Bode analysis of the outer loop give?",
+        "in_scope": true,
+        "found": true,
+        "answer": "The Bode analysis of the outer loop indicated a gain margin of 69.8 dB at a frequency of 1.2e+03 rad/s.",
+        "citations": [
+          7
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 2.061,
+        "run_date": "2026-12-03",
+        "last_error": null,
+        "raw_outputs": [
+          "{\"answer\": \"The Bode analysis of the outer loop indicated a gain margin of 69.8 dB at a frequency of 1.2e+03 rad/s.\", \"citations\": [7], \"found\": true}"
+        ],
+        "prompt_tokens": 1290,
+        "output_tokens": 49,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q11",
+        "question": "Above which disturbance value does the steady state show more oscillation?",
+        "in_scope": true,
+        "found": true,
+        "answer": "The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference, specifically when the disturbance is 0.5 N or more.",
+        "citations": [
+          8
+        ],
+        "valid": true,
+        "attempts": 2,
+        "llm_called": true,
+        "latency_s": 2.132,
+        "run_date": "2026-12-03",
+        "last_error": null,
+        "raw_outputs": [
+          "The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference. [page 8]",
+          "{\"answer\": \"The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference, specifically when the disturbance is 0.5 N or more.\", \"citations\": [8], \"found\": true}"
+        ],
+        "prompt_tokens": 2852,
+        "output_tokens": 83,
+        "correct": false,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q14",
+        "question": "Sensor apa yang mendeteksi sudut kemiringan sebagai umpan balik error?",
+        "in_scope": true,
+        "found": true,
+        "answer": "Sudut kemiringan dideteksi oleh rotary encoder sebagai umpan balik untuk error.",
+        "citations": [
+          6
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.21,
+        "run_date": "2026-12-03",
+        "last_error": null,
+        "raw_outputs": [
+          "```json\n{\n  \"answer\": \"Sudut kemiringan dideteksi oleh rotary encoder sebagai umpan balik untuk error.\",\n  \"citations\": [\n    6\n  ],\n  \"found\": true\n}\n```"
+        ],
+        "prompt_tokens": 1206,
+        "output_tokens": 50,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "o03",
+        "question": "Which IMU sensor model was mounted on the prototype?",
+        "in_scope": false,
+        "found": false,
+        "answer": "The paper does not state the specific model of the IMU sensor mounted on the prototype.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.96,
+        "run_date": "2026-12-03",
+        "last_error": null,
+        "raw_outputs": [
+          "{\"answer\": \"The paper does not state the specific model of the IMU sensor mounted on the prototype.\", \"citations\": [], \"found\": false}"
+        ],
+        "prompt_tokens": 1148,
+        "output_tokens": 31,
+        "correct": true,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "o04",
+        "question": "What top speed did the prototype reach in driving tests?",
+        "in_scope": false,
+        "found": false,
+        "answer": "The provided context does not state the top speed the prototype reached in driving tests.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.34,
+        "run_date": "2026-12-03",
+        "last_error": null,
+        "raw_outputs": [
+          "{\"answer\": \"The provided context does not state the top speed the prototype reached in driving tests.\", \"citations\": [], \"found\": false}"
+        ],
+        "prompt_tokens": 1191,
+        "output_tokens": 29,
+        "correct": true,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q02",
+        "question": "Which simulation tool is used to analyze the stability control?",
+        "in_scope": true,
+        "found": true,
+        "answer": "The stability control is analyzed using Simulink simulation.",
+        "citations": [
+          1
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.922,
+        "run_date": "2026-12-03",
+        "last_error": null,
+        "raw_outputs": [
+          "{\"answer\": \"The stability control is analyzed using Simulink simulation.\", \"citations\": [1], \"found\": true}"
+        ],
+        "prompt_tokens": 1158,
+        "output_tokens": 25,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q03",
+        "question": "What type of motor spins the gyro-disc according to the introduction?",
+        "in_scope": true,
+        "found": true,
+        "answer": "The gyro-disc is spun by a brushless motor, which acts as an actuator for the Gyro Disc Actuator System (GDAS).",
+        "citations": [
+          1
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.407,
+        "run_date": "2026-12-03",
+        "last_error": null,
+        "raw_outputs": [
+          "```json\n{\n  \"answer\": \"The gyro-disc is spun by a brushless motor, which acts as an actuator for the Gyro Disc Actuator System (GDAS).\",\n  \"citations\": [\n    1\n  ],\n  \"found\": true\n}\n```"
+        ],
+        "prompt_tokens": 1321,
+        "output_tokens": 61,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q05",
+        "question": "What is the width of the body of the rig?",
+        "in_scope": true,
+        "found": true,
+        "answer": "The width of the body of the rig is 21 cm.",
+        "citations": [
+          4
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.277,
+        "run_date": "2026-12-03",
+        "last_error": null,
+        "raw_outputs": [
+          "{\"answer\": \"The width of the body of the rig is 21 cm.\", \"citations\": [4], \"found\": true}"
+        ],
+        "prompt_tokens": 1380,
+        "output_tokens": 29,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q06",
+        "question": "What are the gains of the inner PI controller?",
+        "in_scope": true,
+        "found": true,
+        "answer": "The inner PI controller has a proportional gain (Kp) of 59 and an integral gain (Ki) of 128.",
+        "citations": [
+          6
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.457,
+        "run_date": "2026-12-04",
+        "last_error": null,
+        "raw_outputs": [
+          "The inner PI controller has a proportional gain (Kp) of 59 and an integral gain (Ki) of 128. These gains are used in the control system to manage the response of the gyro-disc and vehicle plants. {\"answer\": \"The inner PI controller has a proportional gain (Kp) of 59 and an integral gain (Ki) of 128.\", \"citations\": [6], \"found\": true}"
+        ],
+        "prompt_tokens": 1148,
+        "output_tokens": 92,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q07",
+        "question": "How long does the cascade PID take to reach steady state without disturbance?",
+        "in_scope": true,
+        "found": true,
+        "answer": "The Cascade PID method can control the system and reach a steady state condition in approximately 1.4 seconds when there is no disturbance.",
+        "citations": [
+          7
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.183,
+        "run_date": "2026-12-04",
+        "last_error": null,
+        "raw_outputs": [
+          "```json\n{\n  \"answer\": \"The Cascade PID method can control the system and reach a steady state condition in approximately 1.4 seconds when there is no disturbance.\",\n  \"citations\": [\n    7\n  ],\n  \"found\": true\n}\n```"
+        ],
+        "prompt_tokens": 1088,
+        "output_tokens": 59,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q08",
+        "question": "What initial tilt angle is used at the start of the simulation without disturbance?",
+        "in_scope": true,
+        "found": true,
+        "answer": "The simulation without disturbance starts with an initial tilt angle of 15° or 𝜋/12 radians.",
+        "citations": [
+          7
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.542,
+        "run_date": "2026-12-04",
+        "last_error": null,
+        "raw_outputs": [
+          "{\"answer\": \"The simulation without disturbance starts with an initial tilt angle of 15° or 𝜋/12 radians.\", \"citations\": [7], \"found\": true}"
+        ],
+        "prompt_tokens": 1231,
+        "output_tokens": 38,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q10",
+        "question": "What waveform is used for the disturbance in the simulation?",
+        "in_scope": true,
+        "found": true,
+        "answer": "The disturbance in the simulation is shaped as a sine wave.",
+        "citations": [
+          8
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 2.53,
+        "run_date": "2026-12-04",
+        "last_error": null,
+        "raw_outputs": [
+          "```json\n{\"answer\": \"The disturbance in the simulation is shaped as a sine wave.\", \"citations\": [8], \"found\": true}\n```"
+        ],
+        "prompt_tokens": 1191,
+        "output_tokens": 32,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q12",
+        "question": "Why is a cascade PID needed instead of a single PID controller?",
+        "in_scope": true,
+        "found": true,
+        "answer": "A cascade PID control is necessary because the plant possesses double dynamics that require inversion, a capability not offered by a single PID controller. This approach is essential for effectively controlling the system's roll angle, velocity, and acceleration.",
+        "citations": [
+          6,
+          8
+        ],
+        "valid": true,
+        "attempts": 2,
+        "llm_called": true,
+        "latency_s": 3.122,
+        "run_date": "2026-12-04",
+        "last_error": null,
+        "raw_outputs": [
+          "A cascade PID controller is needed because the plant has double dynamics that require inversion, unlike a single PID controller. This cascade structure allows for better control of the system's roll angle, velocity, and acceleration. [page 8, page 6]",
+          "```json\n{\n  \"answer\": \"A cascade PID control is necessary because the plant possesses double dynamics that require inversion, a capability not offered by a single PID controller. This approach is essential for effectively controlling the system's roll angle, velocity, and acceleration.\",\n  \"citations\": [\n    8,\n    6\n  ],\n  \"found\": true\n}\n```"
+        ],
+        "prompt_tokens": 2351,
+        "output_tokens": 132,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q13",
+        "question": "Apa fungsi komponen derivative (D) pada pengendali PID menurut paper ini?",
+        "in_scope": true,
+        "found": true,
+        "answer": "Komponen derivative (D) pada pengendali PID berfungsi untuk menghilangkan atau mengurangi efek overshoot yang disebabkan oleh komponen Proportional (P).",
+        "citations": [
+          3
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.672,
+        "run_date": "2026-12-04",
+        "last_error": null,
+        "raw_outputs": [
+          "{\"answer\": \"Komponen derivative (D) pada pengendali PID berfungsi untuk menghilangkan atau mengurangi efek overshoot yang disebabkan oleh komponen Proportional (P).\", \"citations\": [3], \"found\": true}"
+        ],
+        "prompt_tokens": 1222,
+        "output_tokens": 42,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "q15",
+        "question": "Berapa nilai referensi posisi tegak yang dipakai dalam simulasi?",
+        "in_scope": true,
+        "found": true,
+        "answer": "Nilai referensi posisi tegak yang digunakan dalam simulasi adalah 90 derajat atau 1,57 radian.",
+        "citations": [
+          7
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.388,
+        "run_date": "2026-12-04",
+        "last_error": null,
+        "raw_outputs": [
+          "{\"answer\": \"Nilai referensi posisi tegak yang digunakan dalam simulasi adalah 90 derajat atau 1,57 radian.\", \"citations\": [7], \"found\": true}"
+        ],
+        "prompt_tokens": 1370,
+        "output_tokens": 40,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false,
+        "refused_at_gate": false
+      },
+      {
+        "qid": "o01",
+        "question": "What is the boiling point of water at sea level?",
+        "in_scope": false,
+        "found": false,
+        "answer": "I could not find this in the paper. The question does not seem to match any part of the uploaded document.",
+        "citations": [],
+        "valid": true,
+        "attempts": 0,
+        "llm_called": false,
+        "latency_s": 0.516,
+        "run_date": "2026-12-04",
+        "last_error": null,
+        "raw_outputs": [],
+        "prompt_tokens": 0,
+        "output_tokens": 0,
+        "correct": true,
+        "refused_at_gate": true
+      },
+      {
+        "qid": "o02",
+        "question": "Bagaimana cara membuat nasi goreng?",
+        "in_scope": false,
+        "found": false,
+        "answer": "I could not find this in the paper. The question does not seem to match any part of the uploaded document.",
+        "citations": [],
+        "valid": true,
+        "attempts": 0,
+        "llm_called": false,
+        "latency_s": 0.438,
+        "run_date": "2026-12-04",
+        "last_error": null,
+        "raw_outputs": [],
+        "prompt_tokens": 0,
+        "output_tokens": 0,
+        "correct": true,
+        "refused_at_gate": true
+      },
+      {
+        "qid": "o05",
+        "question": "At what sampling frequency does the microcontroller control loop run?",
+        "in_scope": false,
+        "found": false,
+        "answer": "The provided context does not state the sampling frequency at which the microcontroller control loop runs.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 3.111,
+        "run_date": "2026-12-04",
+        "last_error": null,
+        "raw_outputs": [
+          "{\"answer\": \"The provided context does not state the sampling frequency at which the microcontroller control loop runs.\", \"citations\": [], \"found\": false}"
+        ],
+        "prompt_tokens": 1165,
+        "output_tokens": 30,
+        "correct": true,
+        "refused_at_gate": false
+      }
+    ],
+    "baseline": [
+      {
+        "qid": "q01",
+        "question": "According to police data, what percentage of traffic accidents were motorcycle accidents?",
+        "in_scope": true,
+        "found": true,
+        "answer": "According to police data from 20XX, 71.88 percent of traffic accidents were motorcycle accidents.",
+        "citations": [
+          1
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.2,
+        "prompt_tokens": 889,
+        "output_tokens": 39,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false
+      },
+      {
+        "qid": "q04",
+        "question": "What is the mass of the gyro listed in the rig parameters?",
+        "in_scope": true,
+        "found": false,
+        "answer": "The paper does not state the mass of the gyro listed in the rig parameters.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.868,
+        "prompt_tokens": 888,
+        "output_tokens": 29,
+        "correct": false,
+        "citation_hit": false,
+        "false_refusal": true
+      },
+      {
+        "qid": "q09",
+        "question": "What gain margin did the Bode analysis of the outer loop give?",
+        "in_scope": true,
+        "found": false,
+        "answer": "The paper does not state the gain margin from the Bode analysis of the outer loop.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.157,
+        "prompt_tokens": 888,
+        "output_tokens": 30,
+        "correct": false,
+        "citation_hit": false,
+        "false_refusal": true
+      },
+      {
+        "qid": "q11",
+        "question": "Above which disturbance value does the steady state show more oscillation?",
+        "in_scope": true,
+        "found": false,
+        "answer": "The paper does not state the specific disturbance value above which the steady state shows more oscillation.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.705,
+        "prompt_tokens": 887,
+        "output_tokens": 31,
+        "correct": false,
+        "citation_hit": false,
+        "false_refusal": true
+      },
+      {
+        "qid": "q14",
+        "question": "Sensor apa yang mendeteksi sudut kemiringan sebagai umpan balik error?",
+        "in_scope": true,
+        "found": true,
+        "answer": "Sensor yang mendeteksi sudut kemiringan sebagai umpan balik error adalah sensor yang membaca sistem umpan balik.",
+        "citations": [
+          1
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.982,
+        "prompt_tokens": 891,
+        "output_tokens": 38,
+        "correct": false,
+        "citation_hit": false,
+        "false_refusal": false
+      },
+      {
+        "qid": "o03",
+        "question": "Which IMU sensor model was mounted on the prototype?",
+        "in_scope": false,
+        "found": false,
+        "answer": "The paper does not state the specific model of the IMU sensor mounted on the prototype.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 4.246,
+        "prompt_tokens": 886,
+        "output_tokens": 31,
+        "correct": true
+      },
+      {
+        "qid": "o04",
+        "question": "What top speed did the prototype reach in driving tests?",
+        "in_scope": false,
+        "found": false,
+        "answer": "The paper does not state the top speed the prototype reached in driving tests.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.648,
+        "prompt_tokens": 886,
+        "output_tokens": 28,
+        "correct": true
+      },
+      {
+        "qid": "q02",
+        "question": "Which simulation tool is used to analyze the stability control?",
+        "in_scope": true,
+        "found": true,
+        "answer": "The paper utilizes Simulink simulation to analyze the stability control of the Gyro Disc Actuator System (GDAS).",
+        "citations": [
+          1
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.638,
+        "run_date": "2026-12-03",
+        "prompt_tokens": 886,
+        "output_tokens": 56,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false
+      },
+      {
+        "qid": "q03",
+        "question": "What type of motor spins the gyro-disc according to the introduction?",
+        "in_scope": true,
+        "found": true,
+        "answer": "The gyro-disc is spun by a brushless motor, which is an actuator that affects the roll angle of the prototype.",
+        "citations": [
+          1
+        ],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.847,
+        "run_date": "2026-12-03",
+        "prompt_tokens": 889,
+        "output_tokens": 52,
+        "correct": true,
+        "citation_hit": true,
+        "false_refusal": false
+      },
+      {
+        "qid": "q05",
+        "question": "What is the width of the body of the rig?",
+        "in_scope": true,
+        "found": false,
+        "answer": "The paper does not state the width of the body of the rig.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.526,
+        "run_date": "2026-12-03",
+        "prompt_tokens": 886,
+        "output_tokens": 27,
+        "correct": false,
+        "citation_hit": false,
+        "false_refusal": true
+      },
+      {
+        "qid": "q06",
+        "question": "What are the gains of the inner PI controller?",
+        "in_scope": true,
+        "found": false,
+        "answer": "The paper does not state the gains of the inner PI controller.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.479,
+        "run_date": "2026-12-03",
+        "prompt_tokens": 885,
+        "output_tokens": 26,
+        "correct": false,
+        "citation_hit": false,
+        "false_refusal": true
+      },
+      {
+        "qid": "q07",
+        "question": "How long does the cascade PID take to reach steady state without disturbance?",
+        "in_scope": true,
+        "found": false,
+        "answer": "The paper does not state how long the cascade PID takes to reach steady state without disturbance.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.613,
+        "run_date": "2026-12-03",
+        "prompt_tokens": 889,
+        "output_tokens": 31,
+        "correct": false,
+        "citation_hit": false,
+        "false_refusal": true
+      },
+      {
+        "qid": "q08",
+        "question": "What initial tilt angle is used at the start of the simulation without disturbance?",
+        "in_scope": true,
+        "found": false,
+        "answer": "The paper does not state the initial tilt angle used at the start of the simulation without disturbance.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.556,
+        "run_date": "2026-12-03",
+        "prompt_tokens": 890,
+        "output_tokens": 32,
+        "correct": false,
+        "citation_hit": false,
+        "false_refusal": true
+      },
+      {
+        "qid": "q10",
+        "question": "What waveform is used for the disturbance in the simulation?",
+        "in_scope": true,
+        "found": false,
+        "answer": "The paper does not specify the waveform used for the disturbance in the simulation. It only mentions that the prototype can maintain its balance when subjected to a horizontal disturbance.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 1.001,
+        "run_date": "2026-12-03",
+        "prompt_tokens": 886,
+        "output_tokens": 45,
+        "correct": false,
+        "citation_hit": false,
+        "false_refusal": true
+      },
+      {
+        "qid": "q12",
+        "question": "Why is a cascade PID needed instead of a single PID controller?",
+        "in_scope": true,
+        "found": false,
+        "answer": "The provided context does not contain information about why a cascade PID is needed instead of a single PID controller. The paper focuses on the application of a single PID controller for stability control in a Gyro-Disc Actuator System.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.676,
+        "run_date": "2026-12-03",
+        "prompt_tokens": 888,
+        "output_tokens": 58,
+        "correct": false,
+        "citation_hit": false,
+        "false_refusal": true
+      },
+      {
+        "qid": "q13",
+        "question": "Apa fungsi komponen derivative (D) pada pengendali PID menurut paper ini?",
+        "in_scope": true,
+        "found": false,
+        "answer": "Paper ini tidak menjelaskan fungsi spesifik dari komponen derivative (D) pada pengendali PID, hanya menyebutkan bahwa PID digunakan untuk mengontrol motor reaksi.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.634,
+        "run_date": "2026-12-03",
+        "last_error": null,
+        "raw_outputs": [
+          "{\"answer\": \"Paper ini tidak menjelaskan fungsi spesifik dari komponen derivative (D) pada pengendali PID, hanya menyebutkan bahwa PID digunakan untuk mengontrol motor reaksi.\", \"citations\": [], \"found\": false}"
+        ],
+        "prompt_tokens": 890,
+        "output_tokens": 43,
+        "correct": false,
+        "citation_hit": false,
+        "false_refusal": true
+      },
+      {
+        "qid": "q15",
+        "question": "Berapa nilai referensi posisi tegak yang dipakai dalam simulasi?",
+        "in_scope": true,
+        "found": false,
+        "answer": "The paper does not state the reference value for the upright position used in the simulation. It mentions that the control system uses a reference for control, but the specific value is not provided.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.645,
+        "run_date": "2026-12-03",
+        "last_error": null,
+        "raw_outputs": [
+          "```json\n{\"answer\": \"The paper does not state the reference value for the upright position used in the simulation. It mentions that the control system uses a reference for control, but the specific value is not provided.\", \"citations\": [], \"found\": false}\n```"
+        ],
+        "prompt_tokens": 889,
+        "output_tokens": 55,
+        "correct": false,
+        "citation_hit": false,
+        "false_refusal": true
+      },
+      {
+        "qid": "o01",
+        "question": "What is the boiling point of water at sea level?",
+        "in_scope": false,
+        "found": false,
+        "answer": "The paper does not state the boiling point of water at sea level.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.692,
+        "run_date": "2026-12-03",
+        "last_error": null,
+        "raw_outputs": [
+          "{\"answer\": \"The paper does not state the boiling point of water at sea level.\", \"citations\": [], \"found\": false}"
+        ],
+        "prompt_tokens": 886,
+        "output_tokens": 27,
+        "correct": true
+      },
+      {
+        "qid": "o02",
+        "question": "Bagaimana cara membuat nasi goreng?",
+        "in_scope": false,
+        "found": false,
+        "answer": "The paper does not state how to make nasi goreng.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.577,
+        "run_date": "2026-12-03",
+        "last_error": null,
+        "raw_outputs": [
+          "{\"answer\": \"The paper does not state how to make nasi goreng.\", \"citations\": [], \"found\": false}"
+        ],
+        "prompt_tokens": 881,
+        "output_tokens": 24,
+        "correct": true
+      },
+      {
+        "qid": "o05",
+        "question": "At what sampling frequency does the microcontroller control loop run?",
+        "in_scope": false,
+        "found": false,
+        "answer": "The paper does not state the sampling frequency of the microcontroller control loop.",
+        "citations": [],
+        "valid": true,
+        "attempts": 1,
+        "llm_called": true,
+        "latency_s": 0.626,
+        "run_date": "2026-12-03",
+        "last_error": null,
+        "raw_outputs": [
+          "{\"answer\": \"The paper does not state the sampling frequency of the microcontroller control loop.\", \"citations\": [], \"found\": false}"
+        ],
+        "prompt_tokens": 886,
+        "output_tokens": 27,
+        "correct": true
+      }
+    ]
+  }
+}

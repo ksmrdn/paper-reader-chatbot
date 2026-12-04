@@ -274,7 +274,8 @@ with tab1:
                 st.caption(f"{sources} · {result.latency_s:.1f}s")
                 with st.expander("Retrieved chunks"):
                     for h in result.retrieval.hits:
-                        st.markdown(f"**#{h.rank} · page {h.chunk.page} · score {h.score:.3f}**")
+                        rrf = f" · rrf {h.fused:.5f}" if h.fused is not None else ""
+                        st.markdown(f"**#{h.rank} · page {h.chunk.page} · cosine {h.score:.3f}{rrf}**")
                         st.text(h.chunk.text[:400] + ("..." if len(h.chunk.text) > 400 else ""))
                 
             except Exception as e:

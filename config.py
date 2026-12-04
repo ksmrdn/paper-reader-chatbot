@@ -46,6 +46,12 @@ CHUNK_OVERLAP_RATIO = 0.15
 
 # RAG: Retrieval
 RETRIEVAL_TOP_K = 5
+# "dense" = cosine only; "hybrid" = cosine + BM25 fused with Reciprocal Rank Fusion.
+# Hybrid since 2026-12-04 (eval.py, 20 questions): answer accuracy tied with dense
+# (14/15 each); better evidence recall @3 (15/15 vs 12/15), citations (15/15 vs 14/15),
+# wrong refusals (0 vs 1), at +7% prompt tokens. The gate still uses cosine.
+RETRIEVAL_MODE = "hybrid"
+RRF_C = 60  # common RRF constant, not tuned
 # Refuse before calling the LLM if the best chunk scores below this.
 # Calibrated with calibrate_threshold.py (separate from the eval set) for
 # models/gemini-embedding-2 on the IEEE paper, 16 questions:
