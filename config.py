@@ -52,6 +52,12 @@ RETRIEVAL_TOP_K = 5
 # wrong refusals (0 vs 1), at +7% prompt tokens. The gate still uses cosine.
 RETRIEVAL_MODE = "hybrid"
 RRF_C = 60  # common RRF constant, not tuned
+
+# Prompt rules version. "v2" adds rule 7: when excerpts disagree, report each
+# statement with its page (targets q11: "more than 0.4 N" vs "≥ 1/10 reference").
+# Tested 2026-12-04/05 (eval_prompt_ab.py, q11, 3 samples each): v2 reported both
+# statements in 0/3, same as v1, so it was not adopted and the regression run was skipped.
+PROMPT_VERSION = "v1"
 # Refuse before calling the LLM if the best chunk scores below this.
 # Calibrated with calibrate_threshold.py (separate from the eval set) for
 # models/gemini-embedding-2 on the IEEE paper, 16 questions:

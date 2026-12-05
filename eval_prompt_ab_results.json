@@ -1,0 +1,200 @@
+{
+  "summary": {
+    "q11/v1": {
+      "n": 3,
+      "correct": 0,
+      "valid": 3,
+      "retries": 3,
+      "with_unsupported_numbers": 0
+    },
+    "q11/v2": {
+      "n": 3,
+      "correct": 1,
+      "valid": 3,
+      "retries": 3,
+      "with_unsupported_numbers": 0
+    }
+  },
+  "rows": [
+    {
+      "qid": "q11",
+      "question": "Above which disturbance value does the steady state show more oscillation?",
+      "in_scope": true,
+      "found": true,
+      "answer": "The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference value, which is difficult to control. For example, a disturbance of 0.5 N results in an error of 0.002555 rad and an actual position of 1.573 rad at t=15s, while a disturbance of 1 N results in the biggest error of 0.004716 rad and an actual position of 1.576 rad.",
+      "citations": [
+        8
+      ],
+      "valid": true,
+      "attempts": 2,
+      "llm_called": true,
+      "latency_s": 2.558,
+      "run_date": "2026-12-04",
+      "last_error": null,
+      "raw_outputs": [
+        "The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference. [page 8]",
+        "```json\n{\n  \"answer\": \"The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference value, which is difficult to control. For example, a disturbance of 0.5 N results in an error of 0.002555 rad and an actual position of 1.573 rad at t=15s, while a disturbance of 1 N results in the biggest error of 0.004716 rad and an actual position of 1.576 rad.\",\n  \"citations\": [\n    8,\n    8,\n    8\n  ],\n  \"found\": true\n}\n```"
+      ],
+      "prompt_tokens": 2868,
+      "output_tokens": 183,
+      "correct": false,
+      "citation_hit": true,
+      "false_refusal": false,
+      "refused_at_gate": false,
+      "variant": "v1",
+      "sample": 1,
+      "mode": "hybrid",
+      "unsupported_numbers": []
+    },
+    {
+      "qid": "q11",
+      "question": "Above which disturbance value does the steady state show more oscillation?",
+      "in_scope": true,
+      "found": true,
+      "answer": "The Cascade PID controller struggles to control disturbances greater than or equal to 1/10th of the reference value, leading to oscillations in the steady state condition. For instance, a disturbance of 0.4 N results in an error of 0.002148 rad, and a disturbance of 1 N results in the largest error of 0.004716 rad.",
+      "citations": [
+        8
+      ],
+      "valid": true,
+      "attempts": 2,
+      "llm_called": true,
+      "latency_s": 3.573,
+      "run_date": "2026-12-05",
+      "last_error": null,
+      "raw_outputs": [
+        "The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference. This occurs because larger disturbances are difficult for the Cascade PID controller to manage, although they do not alter the rise time or settling time of the responses. The smallest error observed was 0.0005568 at 0 N of disturbance, while the biggest error was 0.004716 at 1 N of disturbance. [page 8]",
+        "```json\n{\n  \"answer\": \"The Cascade PID controller struggles to control disturbances greater than or equal to 1/10th of the reference value, leading to oscillations in the steady state condition. For instance, a disturbance of 0.4 N results in an error of 0.002148 rad, and a disturbance of 1 N results in the largest error of 0.004716 rad.\",\n  \"citations\": [\n    8,\n    8,\n    8\n  ],\n  \"found\": true\n}\n```"
+      ],
+      "prompt_tokens": 2928,
+      "output_tokens": 227,
+      "correct": true,
+      "citation_hit": true,
+      "false_refusal": false,
+      "refused_at_gate": false,
+      "variant": "v2",
+      "sample": 1,
+      "mode": "hybrid",
+      "unsupported_numbers": []
+    },
+    {
+      "qid": "q11",
+      "question": "Above which disturbance value does the steady state show more oscillation?",
+      "in_scope": true,
+      "found": true,
+      "answer": "The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10th of the reference value, which is difficult to control. The smallest error observed was 0.0005568 N with no disturbance, and the largest error was 0.004716 N with a 1 N disturbance.",
+      "citations": [
+        8
+      ],
+      "valid": true,
+      "attempts": 2,
+      "llm_called": true,
+      "latency_s": 5.208,
+      "run_date": "2026-12-05",
+      "last_error": null,
+      "raw_outputs": [
+        "The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference. [page 8]",
+        "{\"answer\": \"The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10th of the reference value, which is difficult to control. The smallest error observed was 0.0005568 N with no disturbance, and the largest error was 0.004716 N with a 1 N disturbance.\", \"citations\": [8, 8], \"found\": true}"
+      ],
+      "prompt_tokens": 2868,
+      "output_tokens": 123,
+      "correct": false,
+      "citation_hit": true,
+      "false_refusal": false,
+      "refused_at_gate": false,
+      "variant": "v1",
+      "sample": 2,
+      "mode": "hybrid",
+      "unsupported_numbers": []
+    },
+    {
+      "qid": "q11",
+      "question": "Above which disturbance value does the steady state show more oscillation?",
+      "in_scope": true,
+      "found": true,
+      "answer": "The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference value, which is difficult to control. However, this does not change the rise time and settling time of the responses.",
+      "citations": [
+        8
+      ],
+      "valid": true,
+      "attempts": 2,
+      "llm_called": true,
+      "latency_s": 2.826,
+      "run_date": "2026-12-05",
+      "last_error": null,
+      "raw_outputs": [
+        "The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference. This occurs because larger disturbances are difficult for the Cascade PID controller to manage, although they do not alter the rise time or settling time of the responses. [page 8]",
+        "```json\n{\n  \"answer\": \"The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference value, which is difficult to control. However, this does not change the rise time and settling time of the responses.\",\n  \"citations\": [\n    8\n  ],\n  \"found\": true\n}\n```"
+      ],
+      "prompt_tokens": 2928,
+      "output_tokens": 140,
+      "correct": false,
+      "citation_hit": true,
+      "false_refusal": false,
+      "refused_at_gate": false,
+      "variant": "v2",
+      "sample": 2,
+      "mode": "hybrid",
+      "unsupported_numbers": []
+    },
+    {
+      "qid": "q11",
+      "question": "Above which disturbance value does the steady state show more oscillation?",
+      "in_scope": true,
+      "found": true,
+      "answer": "The Cascade PID controller struggles to manage disturbances greater than or equal to 1/10th of the reference value, leading to oscillations in the steady state condition, although rise time and settling time remain unaffected.",
+      "citations": [
+        8
+      ],
+      "valid": true,
+      "attempts": 2,
+      "llm_called": true,
+      "latency_s": 2.574,
+      "run_date": "2026-12-05",
+      "last_error": null,
+      "raw_outputs": [
+        "The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference. [page 8]",
+        "```json\n{\n  \"answer\": \"The Cascade PID controller struggles to manage disturbances greater than or equal to 1/10th of the reference value, leading to oscillations in the steady state condition, although rise time and settling time remain unaffected.\",\n  \"citations\": [\n    8\n  ],\n  \"found\": true\n}\n```"
+      ],
+      "prompt_tokens": 2868,
+      "output_tokens": 104,
+      "correct": false,
+      "citation_hit": true,
+      "false_refusal": false,
+      "refused_at_gate": false,
+      "variant": "v1",
+      "sample": 3,
+      "mode": "hybrid",
+      "unsupported_numbers": []
+    },
+    {
+      "qid": "q11",
+      "question": "Above which disturbance value does the steady state show more oscillation?",
+      "in_scope": true,
+      "found": true,
+      "answer": "The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference value, which is difficult to control. However, this does not change the rise time and settling time of the responses.",
+      "citations": [
+        8
+      ],
+      "valid": true,
+      "attempts": 2,
+      "llm_called": true,
+      "latency_s": 2.765,
+      "run_date": "2026-12-05",
+      "last_error": null,
+      "raw_outputs": [
+        "The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference. This occurs because larger disturbances are difficult for the Cascade PID controller to manage, although they do not alter the rise time or settling time. [page 8]",
+        "```json\n{\n  \"answer\": \"The steady state shows more oscillation when the disturbance value is greater than or equal to 1/10 of the reference value, which is difficult to control. However, this does not change the rise time and settling time of the responses.\",\n  \"citations\": [\n    8\n  ],\n  \"found\": true\n}\n```"
+      ],
+      "prompt_tokens": 2928,
+      "output_tokens": 137,
+      "correct": false,
+      "citation_hit": true,
+      "false_refusal": false,
+      "refused_at_gate": false,
+      "variant": "v2",
+      "sample": 3,
+      "mode": "hybrid",
+      "unsupported_numbers": []
+    }
+  ]
+}

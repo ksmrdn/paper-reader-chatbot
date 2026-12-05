@@ -40,7 +40,8 @@ from typing import List, Optional
 
 from google.api_core.exceptions import ResourceExhausted
 
-from config import BASELINE_CONTEXT_CHARS, RETRIEVAL_MIN_SCORE, RETRIEVAL_MODE, RETRIEVAL_TOP_K, RRF_C
+from config import (BASELINE_CONTEXT_CHARS, PROMPT_VERSION, RETRIEVAL_MIN_SCORE, RETRIEVAL_MODE,
+                    RETRIEVAL_TOP_K, RRF_C)
 from utils.gemini_handler import AnswerResult, GeminiHandler
 from utils.pdf_parser import PaperParser
 from utils.rag import _clean, _search, extract_pages, load_or_build_index
@@ -255,12 +256,21 @@ def _load_ckpt(path: str) -> dict:
     return done
 
 
-def part_b(index, old_text: str, h: GeminiHandler, max_calls: int, mode: str) -> Optional[dict]:
-    # Dense keeps the original checkpoint name; other modes get their own file.
+def run_tag(mode: str, prompt: str) -> str:
+    """'' for the original dense/v1 run, else e.g. '_hybrid' or '_hybrid_v2'."""
+    return ("" if mode == "dense" else f"_{mode}") + ("" if prompt == "v1" else f"_{prompt}")
+
+
+def part_b(index, old_text: str, h: GeminiHandler, max_calls: int, mode: str,
+           prompt: str = "v1") -> Optional[dict]:
+    # dense/v1 keeps the original checkpoint name; other runs get their own file.
     dense_ckpt = f".cache/eval_progress_{h.model_name}.jsonl"
-    ckpt_path = dense_ckpt if mode == "dense" else f".cache/eval_progress_{h.model_name}_{mode}.jsonl"
-    # The baseline does not use retrieval, so non-dense modes reuse the dense baseline rows.
-    dense_done = _load_ckpt(dense_ckpt) if mode != "dense" else {}
+    tag = run_tag(mode, prompt)
+    ckpt_path = f".cache/eval_progress_{h.model_name}{tag}.jsonl"
+    # The baseline uses neither retrieval nor the RAG prompt rules, so every run other than
+    # dense/v1 reuses the dense/v1 baseline rows.
+    reuse = tag != ""
+    dense_done = _load_ckpt(dense_ckpt) if reuse else {}
     done = _load_ckpt(ckpt_path)
 
     calls = 0
@@ -274,7 +284,7 @@ def part_b(index, old_text: str, h: GeminiHandler, max_calls: int, mode: str) ->
             print(f"[{qid}] (from checkpoint)")
             continue
         reuse_base = dense_done.get(qid, {}).get("baseline")
-        if mode != "dense" and reuse_base is None:
+        if reuse and reuse_base is None:
             sys.exit(f"{qid}: no dense baseline row to reuse; run the dense eval first.")
         # Worst case per question: 2 attempts RAG (+ 2 attempts baseline in dense mode).
         if calls + (2 if reuse_base else 4) > max_calls:
@@ -283,7 +293,7 @@ def part_b(index, old_text: str, h: GeminiHandler, max_calls: int, mode: str) ->
         print(f"[{qid}] {it.question}")
 
         r = with_retry(h.ask, index, it.question, depth="quick_summary", use_history=False,
-                       remember=False, mode=mode)
+                       remember=False, mode=mode, prompt_version=prompt)
         calls += r.attempts
         rec = score(it, r, h)
         print(f"   RAG  {'OK ' if rec['correct'] else 'BAD'} found={rec['found']} cites={rec['citations']} "
@@ -318,6 +328,8 @@ def main() -> None:
     ap.add_argument("pdf", nargs="?", default=PDF)
     ap.add_argument("--retrieval-only", action="store_true", help="Part A only (no LLM calls)")
     ap.add_argument("--max-llm-calls", type=int, default=14)
+    ap.add_argument("--prompt", choices=["v1", "v2"], default=PROMPT_VERSION,
+                    help="prompt rules version (v2 adds the 'excerpts disagree' rule)")
     ap.add_argument("--mode", choices=["dense", "hybrid"], default=RETRIEVAL_MODE,
                     help="retrieval mode; non-dense results go to eval_results_<mode>.json")
     args = ap.parse_args()
@@ -342,7 +354,7 @@ def main() -> None:
     results = {
         "meta": {"pdf": args.pdf, "llm": h.model_name, "embedding_model": index.embedding_model,
                  "chunks": len(index.chunks), "top_k": RETRIEVAL_TOP_K,
-                 "threshold": RETRIEVAL_MIN_SCORE, "mode": args.mode,
+                 "threshold": RETRIEVAL_MIN_SCORE, "mode": args.mode, "prompt": args.prompt,
                  "rrf_c": RRF_C if args.mode == "hybrid" else None, "date": time.strftime("%Y-%m-%d %H:%M"),
                  "llm_subset": LLM_SUBSET},
         "part_a_retrieval": a,
@@ -350,14 +362,14 @@ def main() -> None:
 
     if not args.retrieval_only:
         print(f"\n=== PART B: answers, subset {LLM_SUBSET}, cap {args.max_llm_calls} LLM calls ===")
-        b = part_b(index, old_text, h, args.max_llm_calls, args.mode)
+        b = part_b(index, old_text, h, args.max_llm_calls, args.mode, args.prompt)
         if b is not None:
             results["part_b_answers"] = b
             print(f"\n  {'metric':<32}{'baseline':>10}{'rag':>10}")
             for k in b["summary"]["rag"]:
                 print(f"  {k:<32}{str(b['summary']['baseline'][k]):>10}{str(b['summary']['rag'][k]):>10}")
 
-    out = "eval_results.json" if args.mode == "dense" else f"eval_results_{args.mode}.json"
+    out = f"eval_results{run_tag(args.mode, args.prompt)}.json"
     with open(out, "w") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
     print(f"\nWrote {out}")

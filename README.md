@@ -200,6 +200,7 @@ venv/bin/python eval.py --mode hybrid                # Part A + B → eval_resul
 # --mode defaults to config.RETRIEVAL_MODE; Part B stops at --max-llm-calls (default 14)
 # and resumes from a per-question checkpoint. Non-dense modes reuse the dense baseline rows.
 venv/bin/python eval_retry.py --n 2 --max-llm-calls 8   # retry step only, v1 vs v2
+venv/bin/python eval_prompt_ab.py --qids q11 --n 3       # prompt rules v1 vs v2 on chosen questions
 ```
 
 **Dataset:** 20 hand-written questions on my own paper (`eval.py: DATASET`):
@@ -217,8 +218,11 @@ venv/bin/python eval_retry.py --n 2 --max-llm-calls 8   # retry step only, v1 vs
   keywords are (see q12).
 - **Answer correctness:** `found=true` and every required keyword (with alternatives,
   e.g. `1.57 | π/2`) appears in the answer. This is deterministic and needs no
-  LLM-as-judge calls. Paraphrases can be marked wrong, so every answer is printed for
-  manual review.
+  LLM-as-judge calls. Errors go both ways, so every answer is printed for manual
+  review:
+  - A paraphrase can be marked wrong.
+  - A wrong answer can be marked right when the keyword appears in another role. In the
+    prompt-rule experiment, "0.4 N" appeared as a table example, not as the threshold.
 - **Gold-key check:** before running, `eval.py` asserts that each required keyword
   exists on its gold page, which catches typos in the answer key.
 - **Refusal:** out-of-scope questions count as correct when `found=false`. In-scope
@@ -268,6 +272,41 @@ What it shows:
 - **Sample size:** 2 cases × 2 samples at temperature 0.2. Rerun with
   `eval_retry.py --n 5` to add samples.
 
+## Prompt-rule experiment (`eval_prompt_ab.py`): stopped, not adopted
+
+**Question:** does a prompt rule fix q11, where the paper gives two statements?
+
+- Section C (p. 8) says "more than 0.4 N".
+- The conclusion (p. 8) says "≥ 1/10 reference".
+
+**Prompt v2 adds rule 7:** "If the excerpts give different statements or values for what
+is asked, report each one with its page instead of choosing one or combining them."
+Everything else is identical. v1 was verified byte-identical to the prompt behind all
+earlier results (same token counts as recorded).
+
+Full `ask()` path, hybrid retrieval, 3 samples per variant, 2026-12-04/05:
+
+| q11 | v1 | v2 |
+|---|---|---|
+| Keyword check (`0.4` in the answer) | 0/3 | 1/3 |
+| Reports both statements (manual review) | 0/3 | **0/3** |
+| First attempt valid JSON | 0/3 | 0/3 |
+
+What it shows:
+
+- **The one v2 "pass" is a keyword false positive.** It mentions 0.4 N only as a Table 3
+  example ("a disturbance of 0.4 N results in an error of 0.002148 rad"); its threshold
+  is still "≥ 1/10 of the reference".
+- **No sample, in either version, reported both statements.** All 6 answers lead with
+  the conclusion's "≥ 1/10 of the reference".
+- **v2 was stopped before the regression run** (~18 calls). It showed no benefit on the
+  question it targets, so there was nothing to trade against possible harm elsewhere.
+  `PROMPT_VERSION` stays `v1`; the code is kept to retry later.
+- **q11's first attempt fails the JSON format systematically:** prose in 7 of 7 hybrid
+  runs (6 here + 1 in the main eval), always starting with nearly the same sentence.
+  Across the whole main eval it was 3 of 56 first attempts, so this failure is concentrated
+  on specific questions, not random.
+
 ## Known limitations and next steps
 
 - The citation check proves a cited page was in the context, not that it supports the
@@ -282,16 +321,24 @@ What it shows:
   they scored 0.700-0.764 and the lowest in-scope score was an English question (0.693).
   Not enough data to say whether they are systematically lower.
 - Scanned PDFs need OCR; image-only pages are skipped.
-- The first attempt sometimes answers in prose with `[page N]` instead of JSON (3 of
-  56 first attempts). The retry recovers the format (8/8 in the retry experiment).
-  Next to try: label excerpts differently, so the model stops copying `[page N]`.
-- Where the paper itself gives two statements (q11), the answer depends on which one
-  the model picks. A prompt rule like "if excerpts disagree, report both" is a candidate
-  change; it needs its own measurement.
+- The first attempt sometimes answers in prose with `[page N]` instead of JSON: 3 of 56
+  first attempts in the main eval, but 7 of 7 for hybrid q11. The retry recovers the
+  format every time observed. Next to try: label excerpts differently, so the model
+  stops copying `[page N]`, and use q11 as the test case.
+- Where the paper itself gives two statements (q11), the model consistently picks the
+  conclusion's. A prompt rule asking it to report both did not change that (0/3, see
+  above).
 - Evidence recall depends on keyword specificity (q12's `invers` matches a partial
   statement). Passage-level gold labels would be more reliable.
 - Hybrid was evaluated on the questions that motivated it. Next: 3-5 new "why/how"
   questions to check for overfitting, and answer accuracy at k = 3.
+- Query rewriting for follow-ups: a 6-conversation test set is ready in
+  `followup_dataset.py`.
+  - Mix: 3 follow-ups (1 Indonesian), 1 follow-up the paper can't answer, 1 topic switch,
+    and 1 off-topic switch.
+  - The off-topic switch mentions "Surabaya", which appears in the authors'
+    affiliations, to test that rewriting can't be used to slip past the gate.
+  - Not run yet.
 - Next to measure: repeated runs per question (variance), and a larger question set.
 
 ## Setup
@@ -330,4 +377,6 @@ utils/pdf_parser.py     old extraction, kept only as the eval baseline
 calibrate_threshold.py  threshold calibration (separate question set)
 eval.py                 baseline vs RAG evaluation → eval_results.json (dense), eval_results_hybrid.json
 eval_retry.py           controlled test of the retry prompt (v1 vs v2) → eval_retry_results.json
+eval_prompt_ab.py       prompt rules v1 vs v2 on chosen questions → eval_prompt_ab_results.json
+followup_dataset.py     2-turn test conversations for query rewriting (validate: run the file)
 ```
