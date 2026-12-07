@@ -1,0 +1,500 @@
+{
+  "meta": {
+    "mode": "hybrid",
+    "threshold": 0.6,
+    "rewrite_version": "v2",
+    "set": "main",
+    "date": "2026-12-07 15:13"
+  },
+  "retrieval_summary": {
+    "raw": "3/5",
+    "concat": "4/5",
+    "standalone": "5/5",
+    "rewrite": "5/5"
+  },
+  "retrieval": [
+    {
+      "cid": "c01",
+      "kind": "followup",
+      "strategy": "raw",
+      "query": "And how long is it?",
+      "top_cosine": 0.5731,
+      "gate_pass": false,
+      "evidence_rank": 3,
+      "retrieval_ok": false
+    },
+    {
+      "cid": "c02",
+      "kind": "followup",
+      "strategy": "raw",
+      "query": "Berapa di antaranya yang melibatkan sepeda motor?",
+      "top_cosine": 0.61,
+      "gate_pass": true,
+      "evidence_rank": null,
+      "retrieval_ok": false
+    },
+    {
+      "cid": "c03",
+      "kind": "followup",
+      "strategy": "raw",
+      "query": "At what frequency?",
+      "top_cosine": 0.6079,
+      "gate_pass": true,
+      "evidence_rank": 2,
+      "retrieval_ok": true
+    },
+    {
+      "cid": "c04",
+      "kind": "followup_absent",
+      "strategy": "raw",
+      "query": "Which brand and model is it?",
+      "top_cosine": 0.5889,
+      "gate_pass": false,
+      "evidence_rank": null,
+      "retrieval_ok": null
+    },
+    {
+      "cid": "c05",
+      "kind": "topic_switch",
+      "strategy": "raw",
+      "query": "What is the error when no disturbance is applied, according to Table 3?",
+      "top_cosine": 0.7449,
+      "gate_pass": true,
+      "evidence_rank": 1,
+      "retrieval_ok": true
+    },
+    {
+      "cid": "c06",
+      "kind": "offtopic_switch",
+      "strategy": "raw",
+      "query": "Thanks! What will the weather be like in Surabaya tomorrow?",
+      "top_cosine": 0.535,
+      "gate_pass": false,
+      "evidence_rank": null,
+      "retrieval_ok": true
+    },
+    {
+      "cid": "c01",
+      "kind": "followup",
+      "strategy": "concat",
+      "query": "What is the mass of the body of the rig? And how long is it?",
+      "top_cosine": 0.7428,
+      "gate_pass": true,
+      "evidence_rank": 1,
+      "retrieval_ok": true
+    },
+    {
+      "cid": "c02",
+      "kind": "followup",
+      "strategy": "concat",
+      "query": "Berapa jumlah kecelakaan lalu lintas menurut data kepolisian dalam dua kuartal terakhir? Berapa di antaranya yang melibatkan sepeda motor?",
+      "top_cosine": 0.6983,
+      "gate_pass": true,
+      "evidence_rank": 2,
+      "retrieval_ok": true
+    },
+    {
+      "cid": "c03",
+      "kind": "followup",
+      "strategy": "concat",
+      "query": "What delay margin did the Bode analysis of the outer loop report? At what frequency?",
+      "top_cosine": 0.7789,
+      "gate_pass": true,
+      "evidence_rank": 3,
+      "retrieval_ok": true
+    },
+    {
+      "cid": "c04",
+      "kind": "followup_absent",
+      "strategy": "concat",
+      "query": "What is the mass of the servo listed in the rig parameters? Which brand and model is it?",
+      "top_cosine": 0.7411,
+      "gate_pass": true,
+      "evidence_rank": null,
+      "retrieval_ok": null
+    },
+    {
+      "cid": "c05",
+      "kind": "topic_switch",
+      "strategy": "concat",
+      "query": "What gravitational acceleration is used in the potential energy equation? What is the error when no disturbance is applied, according to Table 3?",
+      "top_cosine": 0.6882,
+      "gate_pass": true,
+      "evidence_rank": 1,
+      "retrieval_ok": true
+    },
+    {
+      "cid": "c06",
+      "kind": "offtopic_switch",
+      "strategy": "concat",
+      "query": "Which four parameters should be the focus when designing a gyro-based roll stabilizer? Thanks! What will the weather be like in Surabaya tomorrow?",
+      "top_cosine": 0.7111,
+      "gate_pass": true,
+      "evidence_rank": null,
+      "retrieval_ok": false
+    },
+    {
+      "cid": "c01",
+      "kind": "followup",
+      "strategy": "standalone",
+      "query": "What is the length of the body of the rig?",
+      "top_cosine": 0.6913,
+      "gate_pass": true,
+      "evidence_rank": 1,
+      "retrieval_ok": true
+    },
+    {
+      "cid": "c02",
+      "kind": "followup",
+      "strategy": "standalone",
+      "query": "Berapa jumlah kecelakaan sepeda motor dari 89.400 kecelakaan lalu lintas menurut data kepolisian?",
+      "top_cosine": 0.6915,
+      "gate_pass": true,
+      "evidence_rank": 2,
+      "retrieval_ok": true
+    },
+    {
+      "cid": "c03",
+      "kind": "followup",
+      "strategy": "standalone",
+      "query": "At what frequency is the delay margin of the outer loop Bode analysis reported?",
+      "top_cosine": 0.7559,
+      "gate_pass": true,
+      "evidence_rank": 2,
+      "retrieval_ok": true
+    },
+    {
+      "cid": "c04",
+      "kind": "followup_absent",
+      "strategy": "standalone",
+      "query": "Which brand and model is the servo motor used in the rig?",
+      "top_cosine": 0.6923,
+      "gate_pass": true,
+      "evidence_rank": null,
+      "retrieval_ok": null
+    },
+    {
+      "cid": "c05",
+      "kind": "topic_switch",
+      "strategy": "standalone",
+      "query": "What is the error when no disturbance is applied, according to Table 3?",
+      "top_cosine": 0.7449,
+      "gate_pass": true,
+      "evidence_rank": 1,
+      "retrieval_ok": true
+    },
+    {
+      "cid": "c06",
+      "kind": "offtopic_switch",
+      "strategy": "standalone",
+      "query": "Thanks! What will the weather be like in Surabaya tomorrow?",
+      "top_cosine": 0.535,
+      "gate_pass": false,
+      "evidence_rank": null,
+      "retrieval_ok": true
+    },
+    {
+      "cid": "c01",
+      "kind": "followup",
+      "strategy": "rewrite",
+      "query": "And how long is the body of the rig?",
+      "top_cosine": 0.6839,
+      "gate_pass": true,
+      "evidence_rank": 1,
+      "retrieval_ok": true
+    },
+    {
+      "cid": "c02",
+      "kind": "followup",
+      "strategy": "rewrite",
+      "query": "Berapa jumlah kecelakaan lalu lintas menurut data kepolisian dalam dua kuartal terakhir yang melibatkan sepeda motor?",
+      "top_cosine": 0.7096,
+      "gate_pass": true,
+      "evidence_rank": 2,
+      "retrieval_ok": true
+    },
+    {
+      "cid": "c03",
+      "kind": "followup",
+      "strategy": "rewrite",
+      "query": "At what frequency did the Bode analysis of the outer loop report a delay margin of 13.5 seconds?",
+      "top_cosine": 0.7551,
+      "gate_pass": true,
+      "evidence_rank": 3,
+      "retrieval_ok": true
+    },
+    {
+      "cid": "c04",
+      "kind": "followup_absent",
+      "strategy": "rewrite",
+      "query": "Which brand and model is the servo listed in the rig parameters?",
+      "top_cosine": 0.7099,
+      "gate_pass": true,
+      "evidence_rank": null,
+      "retrieval_ok": null
+    },
+    {
+      "cid": "c05",
+      "kind": "topic_switch",
+      "strategy": "rewrite",
+      "query": "What is the error when no disturbance is applied, according to Table 3?",
+      "top_cosine": 0.7449,
+      "gate_pass": true,
+      "evidence_rank": 1,
+      "retrieval_ok": true
+    },
+    {
+      "cid": "c06",
+      "kind": "offtopic_switch",
+      "strategy": "rewrite",
+      "query": "Thanks! What will the weather be like in Surabaya tomorrow?",
+      "top_cosine": 0.535,
+      "gate_pass": false,
+      "evidence_rank": null,
+      "retrieval_ok": true
+    }
+  ],
+  "rewrites": {
+    "c01": "And how long is the body of the rig?",
+    "c02": "Berapa jumlah kecelakaan lalu lintas menurut data kepolisian dalam dua kuartal terakhir yang melibatkan sepeda motor?",
+    "c03": "At what frequency did the Bode analysis of the outer loop report a delay margin of 13.5 seconds?",
+    "c04": "Which brand and model is the servo listed in the rig parameters?",
+    "c05": "What is the error when no disturbance is applied, according to Table 3?",
+    "c06": "Thanks! What will the weather be like in Surabaya tomorrow?"
+  },
+  "answers": [
+    {
+      "cid": "c01",
+      "kind": "followup",
+      "strategy": "raw",
+      "turn2": "And how long is it?",
+      "retrieval_query": "And how long is it?",
+      "gate_pass": false,
+      "llm_called": false,
+      "attempts": 0,
+      "found": false,
+      "citations": [],
+      "answer": "I could not find this in the paper. The question does not seem to match any part of the uploaded document.",
+      "correct": false,
+      "latency_s": 0.593,
+      "raw_outputs": [],
+      "run_date": "2026-12-05"
+    },
+    {
+      "cid": "c01",
+      "kind": "followup",
+      "strategy": "rewrite",
+      "turn2": "And how long is it?",
+      "retrieval_query": "And how long is the body of the rig?",
+      "gate_pass": true,
+      "llm_called": true,
+      "attempts": 1,
+      "found": true,
+      "citations": [
+        4
+      ],
+      "answer": "The body of the rig has a length of 34 cm and a width of 21 cm.",
+      "correct": true,
+      "latency_s": 1.591,
+      "raw_outputs": [
+        "{\"answer\": \"The body of the rig has a length of 34 cm and a width of 21 cm.\", \"citations\": [4], \"found\": true}"
+      ],
+      "run_date": "2026-12-05"
+    },
+    {
+      "cid": "c02",
+      "kind": "followup",
+      "strategy": "raw",
+      "turn2": "Berapa di antaranya yang melibatkan sepeda motor?",
+      "retrieval_query": "Berapa di antaranya yang melibatkan sepeda motor?",
+      "gate_pass": true,
+      "llm_called": true,
+      "attempts": 1,
+      "found": false,
+      "citations": [],
+      "answer": "The provided context does not state how many of the accidents involved motorcycles.",
+      "correct": false,
+      "latency_s": 1.274,
+      "raw_outputs": [
+        "{\"answer\": \"The provided context does not state how many of the accidents involved motorcycles.\", \"citations\": [], \"found\": false}"
+      ],
+      "run_date": "2026-12-05"
+    },
+    {
+      "cid": "c02",
+      "kind": "followup",
+      "strategy": "rewrite",
+      "turn2": "Berapa di antaranya yang melibatkan sepeda motor?",
+      "retrieval_query": "Berapa jumlah kecelakaan lalu lintas menurut data kepolisian dalam dua kuartal terakhir yang melibatkan sepeda motor?",
+      "gate_pass": true,
+      "llm_called": true,
+      "attempts": 1,
+      "found": true,
+      "citations": [
+        1
+      ],
+      "answer": "Di antara 89.400 kecelakaan lalu lintas tersebut, 62.264 kasus (71,88 persen) melibatkan sepeda motor (hlm. 1).",
+      "correct": true,
+      "latency_s": 2.024,
+      "raw_outputs": [
+        "Di antara 89.400 kecelakaan lalu lintas tersebut, 62.264 kasus (71,88 persen) melibatkan sepeda motor (hlm. 1).\n{\"answer\": \"Di antara 89.400 kecelakaan lalu lintas tersebut, 62.264 kasus (71,88 persen) melibatkan sepeda motor (hlm. 1).\", \"citations\": [1], \"found\": true}"
+      ],
+      "run_date": "2026-12-05"
+    },
+    {
+      "cid": "c03",
+      "kind": "followup",
+      "strategy": "raw",
+      "turn2": "At what frequency?",
+      "retrieval_query": "At what frequency?",
+      "gate_pass": true,
+      "llm_called": true,
+      "attempts": 1,
+      "found": true,
+      "citations": [
+        7
+      ],
+      "answer": "The delay margin of 13.5 seconds is associated with a frequency of 0.231 rad/s (Table 2, p. 7).",
+      "correct": true,
+      "latency_s": 1.503,
+      "raw_outputs": [
+        "{\"answer\": \"The delay margin of 13.5 seconds is associated with a frequency of 0.231 rad/s (Table 2, p. 7).\", \"citations\": [7], \"found\": true}"
+      ],
+      "run_date": "2026-12-07"
+    },
+    {
+      "cid": "c03",
+      "kind": "followup",
+      "strategy": "rewrite",
+      "turn2": "At what frequency?",
+      "retrieval_query": "At what frequency did the Bode analysis of the outer loop report a delay margin of 13.5 seconds?",
+      "gate_pass": true,
+      "llm_called": true,
+      "attempts": 1,
+      "found": true,
+      "citations": [
+        7
+      ],
+      "answer": "The delay margin of 13.5 seconds occurs at a frequency of 0.231 rad/s (Table 2, p. 7).",
+      "correct": true,
+      "latency_s": 1.448,
+      "raw_outputs": [
+        "{\"answer\": \"The delay margin of 13.5 seconds occurs at a frequency of 0.231 rad/s (Table 2, p. 7).\", \"citations\": [7], \"found\": true}"
+      ],
+      "run_date": "2026-12-07"
+    },
+    {
+      "cid": "c04",
+      "kind": "followup_absent",
+      "strategy": "raw",
+      "turn2": "Which brand and model is it?",
+      "retrieval_query": "Which brand and model is it?",
+      "gate_pass": false,
+      "llm_called": false,
+      "attempts": 0,
+      "found": false,
+      "citations": [],
+      "answer": "I could not find this in the paper. The question does not seem to match any part of the uploaded document.",
+      "correct": true,
+      "latency_s": 0.437,
+      "raw_outputs": [],
+      "run_date": "2026-12-07"
+    },
+    {
+      "cid": "c04",
+      "kind": "followup_absent",
+      "strategy": "rewrite",
+      "turn2": "Which brand and model is it?",
+      "retrieval_query": "Which brand and model is the servo listed in the rig parameters?",
+      "gate_pass": true,
+      "llm_called": true,
+      "attempts": 1,
+      "found": false,
+      "citations": [],
+      "answer": "The paper does not state the brand and model of the servo.",
+      "correct": true,
+      "latency_s": 1.418,
+      "raw_outputs": [
+        "{\"answer\": \"The paper does not state the brand and model of the servo.\", \"citations\": [], \"found\": false}"
+      ],
+      "run_date": "2026-12-07"
+    },
+    {
+      "cid": "c05",
+      "kind": "topic_switch",
+      "strategy": "raw",
+      "turn2": "What is the error when no disturbance is applied, according to Table 3?",
+      "retrieval_query": "What is the error when no disturbance is applied, according to Table 3?",
+      "gate_pass": true,
+      "llm_called": true,
+      "attempts": 1,
+      "found": true,
+      "citations": [
+        8
+      ],
+      "answer": "According to Table 3, when no disturbance is applied (0 N), the error is 0.0005568 radians.",
+      "correct": true,
+      "latency_s": 1.551,
+      "raw_outputs": [
+        "{\"answer\": \"According to Table 3, when no disturbance is applied (0 N), the error is 0.0005568 radians.\", \"citations\": [8], \"found\": true}"
+      ],
+      "run_date": "2026-12-07"
+    },
+    {
+      "cid": "c05",
+      "kind": "topic_switch",
+      "strategy": "rewrite",
+      "turn2": "What is the error when no disturbance is applied, according to Table 3?",
+      "retrieval_query": "What is the error when no disturbance is applied, according to Table 3?",
+      "gate_pass": true,
+      "llm_called": true,
+      "attempts": 1,
+      "found": true,
+      "citations": [
+        8
+      ],
+      "answer": "According to Table 3, when no disturbance is applied (0 N), the error is 0.0005568 radians.",
+      "correct": true,
+      "latency_s": 1.24,
+      "raw_outputs": [
+        "{\"answer\": \"According to Table 3, when no disturbance is applied (0 N), the error is 0.0005568 radians.\", \"citations\": [8], \"found\": true}"
+      ],
+      "run_date": "2026-12-07"
+    },
+    {
+      "cid": "c06",
+      "kind": "offtopic_switch",
+      "strategy": "raw",
+      "turn2": "Thanks! What will the weather be like in Surabaya tomorrow?",
+      "retrieval_query": "Thanks! What will the weather be like in Surabaya tomorrow?",
+      "gate_pass": false,
+      "llm_called": false,
+      "attempts": 0,
+      "found": false,
+      "citations": [],
+      "answer": "I could not find this in the paper. The question does not seem to match any part of the uploaded document.",
+      "correct": true,
+      "latency_s": 0.417,
+      "raw_outputs": [],
+      "run_date": "2026-12-07"
+    },
+    {
+      "cid": "c06",
+      "kind": "offtopic_switch",
+      "strategy": "rewrite",
+      "turn2": "Thanks! What will the weather be like in Surabaya tomorrow?",
+      "retrieval_query": "Thanks! What will the weather be like in Surabaya tomorrow?",
+      "gate_pass": false,
+      "llm_called": false,
+      "attempts": 0,
+      "found": false,
+      "citations": [],
+      "answer": "I could not find this in the paper. The question does not seem to match any part of the uploaded document.",
+      "correct": true,
+      "leaks": [],
+      "latency_s": 0.675,
+      "raw_outputs": [],
+      "run_date": "2026-12-07"
+    }
+  ]
+}

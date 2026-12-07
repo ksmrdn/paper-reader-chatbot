@@ -65,6 +65,11 @@ PROMPT_VERSION = "v1"
 # without it; the off-topic follow-up was still refused by the gate. Cost: +1 LLM call
 # (~0.8 s) for every question that has chat history, including off-topic ones.
 QUERY_REWRITE = True
+# Rewrite prompt version. "v2" adds a rule: only resolve references for questions about
+# the paper's own content; return other requests unchanged, so the gate judges the
+# original wording (targets traps t03-t05). Measured 2026-12-07, not adopted: the t03-t05
+# rewrites were identical to v1, so gate refusals stayed 3/7 (README, "Mitigation tried").
+REWRITE_VERSION = "v1"
 # Refuse before calling the LLM if the best chunk scores below this.
 # Calibrated with calibrate_threshold.py (separate from the eval set) for
 # models/gemini-embedding-2 on the IEEE paper, 16 questions:

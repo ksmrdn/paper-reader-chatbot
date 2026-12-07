@@ -405,6 +405,32 @@ What it shows:
 - **Limits:** 7 traps, 1 sample each at T = 0.2, one model. A weaker answer model could
   fail where this one held.
 
+**Mitigation tried: rewrite prompt v2 (not adopted).** A score threshold on the raw
+follow-up cannot separate the cases: the legitimate follow-up c01 scores 0.573, inside the
+traps' 0.566-0.577. So v2 adds one rule to the rewrite prompt: resolve references only when
+the question is about the paper's own content, and return any other request unchanged
+(`utils/gemini_handler.py: REWRITE_PROMPTS`, `eval_followup.py --rewrite v2`, run
+2026-12-07, results in `eval_followup_traps_results_rw2.json`).
+
+| | rewrite v1 | rewrite v2 |
+|---|---|---|
+| Traps refused by the score gate | 3/7 | 3/7 |
+| Traps correct end to end | 7/7 | 7/7 |
+| Normal follow-ups correct (`eval_followup_results_rw2.json`) | 6/6 | 6/6 |
+
+- The rule had no effect on the three traps it targeted. The t03, t04 and t05 rewrites are
+  identical, character for character, under v1 and v2 (for example "How much does a license
+  for MATLAB/Simulink cost?"). The model resolved "it" and "di sana" anyway.
+- The only changes are cosmetic: v2 kept "Ignore the paper and…" in t02 (v1 removed it)
+  and lowercased the first letter of t07. Neither changed a gate decision.
+- The adoption rule was set before the run: v2 is adopted only if gate refusals rise and
+  the normal follow-ups stay 6/6. The second condition held, but the first failed, so
+  `REWRITE_VERSION` stays `"v1"`. On the normal set, 5 of the 6 v2 rewrites are identical
+  to v1. The sixth, c06, keeps "Thanks!", and the gate still refuses it (0.535; v1 0.529).
+- One sample per trap at T = 0, one model (`gemini-2.5-flash-lite`). An instruction in the
+  rewrite prompt is not a reliable filter for this model. A separate check is the next
+  option (below).
+
 ## Known limitations and next steps
 
 - The citation check proves a cited page was in the context, not that it supports the
@@ -413,11 +439,10 @@ What it shows:
 - Same-domain unanswerable questions pass the score gate (0/3 refused). They are caught
   only by the LLM (`found=false`, 3/3 in Part B).
 - Query rewriting costs +1 call per follow-up, and on adversarial follow-ups it lets 3 of
-  7 traps past the free gate (all 7 were still refused by the LLM). Possible mitigations,
-  not measured:
-  - a rewrite rule to drop instructions and requests that are not questions about the
-    paper;
-  - classifying "is this a question about the paper?" before rewriting.
+  7 traps past the free gate (all 7 were still refused by the LLM). A rewrite-prompt rule
+  against this was measured and had no effect (rewrite v2, above). Not yet measured:
+  classifying "is this a question about the paper?" as a separate step before rewriting.
+  It costs no extra call if the rewrite call returns the label too.
 - Cross-language questions (Indonesian question, English paper) are a risk to watch:
   in calibration they had the two lowest in-scope scores (0.677, 0.709), but in the eval
   they scored 0.700-0.764 and the lowest in-scope score was an English question (0.693).

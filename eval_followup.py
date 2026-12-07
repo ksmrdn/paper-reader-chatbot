@@ -28,10 +28,11 @@ from config import RETRIEVAL_MIN_SCORE, RETRIEVAL_MODE
 from eval import PDF, keywords_present, with_retry
 import followup_dataset
 from followup_dataset import CONVERSATIONS, validate
-from utils.gemini_handler import REWRITE_PROMPT, GeminiHandler
+from utils.gemini_handler import REWRITE_PROMPTS, GeminiHandler
 from utils.rag import load_or_build_index, _search
 
 REWRITE_CKPT = ".cache/eval_followup_rewrites.jsonl"
+REWRITE_VERSION = "v1"  # set from --rewrite in main()
 ANSWER_CKPT = ".cache/eval_followup_answers.jsonl"
 STRATEGIES = ["raw", "concat", "standalone", "rewrite"]
 ANSWERABLE = {"followup", "topic_switch"}
@@ -72,7 +73,7 @@ class Budget:
 
 def get_rewrites(h, budget) -> dict:
     done = {r["cid"]: r for r in load_jsonl(REWRITE_CKPT)
-            if r.get("rewrite_prompt") == REWRITE_PROMPT}  # ignore rewrites from an older prompt
+            if r.get("rewrite_prompt") == REWRITE_PROMPTS[REWRITE_VERSION]}  # this prompt version only
     for c in CONVERSATIONS:
         if c.cid in done:
             continue
@@ -81,11 +82,12 @@ def get_rewrites(h, budget) -> dict:
             break
         set_history(h, c)
         t0 = time.perf_counter()
-        out = with_retry(h.rewrite_query, c.turn2_question)
+        out = with_retry(h.rewrite_query, c.turn2_question, REWRITE_VERSION)
         budget.used += 1
         row = {"cid": c.cid, "turn2": c.turn2_question, "rewritten": out,
                "latency_s": round(time.perf_counter() - t0, 3),
-               "run_date": time.strftime("%Y-%m-%d"), "rewrite_prompt": REWRITE_PROMPT}
+               "run_date": time.strftime("%Y-%m-%d"), "rewrite_version": REWRITE_VERSION,
+               "rewrite_prompt": REWRITE_PROMPTS[REWRITE_VERSION]}
         append(REWRITE_CKPT, row)
         done[c.cid] = row
         print(f"  rewrite {c.cid}: {c.turn2_question!r} -> {out!r}")
@@ -125,16 +127,21 @@ def retrieval_part(index, rewrites: dict) -> list:
 
 
 def answers_part(h, index, rewrites: dict, budget) -> list:
-    done = {(r["cid"], r["strategy"]): r for r in load_jsonl(ANSWER_CKPT)}
+    # An answer depends only on (conversation, query used), so key by the query: a rewrite
+    # that comes out identical under another prompt version reuses the stored answer.
+    done = {(r["cid"], r["strategy"], r["retrieval_query"]): r for r in load_jsonl(ANSWER_CKPT)}
+    wanted = []
     for c in CONVERSATIONS:
         for s in ("raw", "rewrite"):
-            if (c.cid, s) in done:
-                continue
             if s == "rewrite" and c.cid not in rewrites:
+                continue
+            key = (c.cid, s, rewrites[c.cid] if s == "rewrite" else c.turn2_question)
+            wanted.append(key)
+            if key in done:
                 continue
             if not budget.allows(2):                  # worst case: first attempt + retry
                 print(f"  call cap reached before {c.cid}/{s}; rerun to continue")
-                return list(done.values())
+                return [done[k] for k in wanted if k in done]
             set_history(h, c)
             res = with_retry(h.ask, index, c.turn2_question, depth="quick_summary",
                              use_history=True, remember=False, mode=RETRIEVAL_MODE, rewrite=False,
@@ -153,10 +160,10 @@ def answers_part(h, index, rewrites: dict, budget) -> list:
                    "latency_s": round(res.latency_s, 3), "raw_outputs": res.raw_outputs,
                    "run_date": time.strftime("%Y-%m-%d")}
             append(ANSWER_CKPT, row)
-            done[(c.cid, s)] = row
+            done[key] = row
             print(f"  answer {c.cid}/{s}: correct={correct} found={a.found} cites={a.citations} "
                   f"gate={'pass' if res.retrieval.accepted else 'REFUSE'}\n      {a.answer[:150]}")
-    return list(done.values())
+    return [done[k] for k in wanted if k in done]
 
 
 def main():
@@ -165,14 +172,19 @@ def main():
     ap.add_argument("--max-llm-calls", type=int, default=10)
     ap.add_argument("--set", choices=["main", "traps"], default="main",
                     help="main = followup_dataset.CONVERSATIONS, traps = followup_dataset.TRAPS")
+    ap.add_argument("--rewrite", choices=sorted(REWRITE_PROMPTS), default="v1",
+                    help="rewrite prompt version; non-v1 results go to *_rw<N>.json")
     args = ap.parse_args()
-    global CONVERSATIONS, REWRITE_CKPT, ANSWER_CKPT
+    global CONVERSATIONS, REWRITE_CKPT, ANSWER_CKPT, REWRITE_VERSION
+    REWRITE_VERSION = args.rewrite
     out_path = "eval_followup_results.json"
     if args.set == "traps":
         CONVERSATIONS = followup_dataset.TRAPS
         REWRITE_CKPT = ".cache/eval_followup_traps_rewrites.jsonl"
         ANSWER_CKPT = ".cache/eval_followup_traps_answers.jsonl"
         out_path = "eval_followup_traps_results.json"
+    if args.rewrite != "v1":
+        out_path = out_path.replace(".json", f"_rw{args.rewrite[1:]}.json")
     if not validate(CONVERSATIONS):
         raise SystemExit("fix followup_dataset.py first")
 
@@ -215,6 +227,7 @@ def main():
     print(f"\nLLM calls this run: {budget.used} (rewrites + answers)")
     with open(out_path, "w") as f:
         json.dump({"meta": {"mode": RETRIEVAL_MODE, "threshold": RETRIEVAL_MIN_SCORE,
+                            "rewrite_version": REWRITE_VERSION, "set": args.set,
                             "date": time.strftime("%Y-%m-%d %H:%M")},
                    "retrieval_summary": summary, "retrieval": rows,
                    "rewrites": rewrites, "answers": answers}, f, indent=2, ensure_ascii=False)

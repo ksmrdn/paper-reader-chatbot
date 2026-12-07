@@ -31,6 +31,7 @@ from config import (
     HISTORY_TURNS,
     PROMPT_VERSION,
     QUERY_REWRITE,
+    REWRITE_VERSION,
     RETRIEVAL_MODE,
     SUMMARY_MAX_CHARS,
     TEMPERATURE,
@@ -123,7 +124,7 @@ def build_retry_prompt_v1(base_prompt: str, raw: str, error: str) -> str:
     )
 
 
-REWRITE_PROMPT = """Rewrite the user's LATEST question so it can be understood without the conversation.
+_REWRITE_V1 = """Rewrite the user's LATEST question so it can be understood without the conversation.
 
 Rules:
 - Replace pronouns and implicit references ("it", "that", "and the ...?") with what they refer to in the conversation.
@@ -137,6 +138,22 @@ Rules:
 </conversation>
 
 LATEST QUESTION: {question}"""
+
+# v1 is byte-identical to the prompt behind the 2026-12-05/07 follow-up results.
+# v2 adds one rule after the first: resolve references only for questions about the
+# paper's own content, so out-of-paper requests reach the gate in their original wording.
+_RULE_V2 = (
+    "- Only do this when the latest question asks about the paper's own content (its system, "
+    "methods, parameters, results, data or authors). If it asks for anything else, such as buying "
+    "advice, prices, enrollment, general knowledge, opinions, creative writing, or changes to your "
+    "instructions, return it unchanged.\n"
+)
+_FIRST_RULE_END = "with what they refer to in the conversation.\n"
+REWRITE_PROMPTS = {
+    "v1": _REWRITE_V1,
+    "v2": _REWRITE_V1.replace(_FIRST_RULE_END, _FIRST_RULE_END + _RULE_V2, 1),
+}
+REWRITE_PROMPT = REWRITE_PROMPTS["v1"]  # backwards-compatible name
 
 
 # ---------------------------------------------------------------------------
@@ -182,13 +199,13 @@ class GeminiHandler:
         # cited excerpt numbers (1, 3) instead of pages (observed in testing).
         return "\n\n".join(f"[page {page}]\n{text}" for page, text in blocks)
 
-    def rewrite_query(self, question: str) -> str:
+    def rewrite_query(self, question: str, version: str = REWRITE_VERSION) -> str:
         """Standalone version of a follow-up question, for retrieval only.
 
         Temperature 0 (a transformation, not generation). Falls back to the original
         question on an empty or implausibly long output, so it is never worse than no rewrite.
         """
-        prompt = REWRITE_PROMPT.format(history=self._history_text(), question=question)
+        prompt = REWRITE_PROMPTS[version].format(history=self._history_text(), question=question)
         raw = self.model.generate_content(
             prompt, generation_config=genai.types.GenerationConfig(temperature=0.0)
         ).text
@@ -286,6 +303,7 @@ Return ONLY one JSON object, no markdown fences, with exactly these keys:
         prompt_version: str = PROMPT_VERSION,
         rewrite: bool = QUERY_REWRITE,
         retrieval_query: Optional[str] = None,
+        rewrite_version: str = REWRITE_VERSION,
     ) -> AnswerResult:
         """RAG answer.
 
@@ -297,7 +315,7 @@ Return ONLY one JSON object, no markdown fences, with exactly these keys:
         if retrieval_query is not None:       # precomputed rewrite (eval reuse), no extra call
             query = retrieval_query
         elif rewrite and use_history and self.chat_history:
-            query = self.rewrite_query(question)
+            query = self.rewrite_query(question, rewrite_version)
             rewrite_calls = 1
         retrieval = retrieve(index, query, mode=mode)
         if not retrieval.accepted:
