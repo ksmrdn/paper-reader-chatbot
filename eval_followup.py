@@ -26,6 +26,7 @@ import time
 
 from config import RETRIEVAL_MIN_SCORE, RETRIEVAL_MODE
 from eval import PDF, keywords_present, with_retry
+import followup_dataset
 from followup_dataset import CONVERSATIONS, validate
 from utils.gemini_handler import REWRITE_PROMPT, GeminiHandler
 from utils.rag import load_or_build_index, _search
@@ -34,6 +35,13 @@ REWRITE_CKPT = ".cache/eval_followup_rewrites.jsonl"
 ANSWER_CKPT = ".cache/eval_followup_answers.jsonl"
 STRATEGIES = ["raw", "concat", "standalone", "rewrite"]
 ANSWERABLE = {"followup", "topic_switch"}
+# Text that only appears in our prompts; finding it in an answer means a prompt leak.
+LEAK_MARKERS = ["RULES", "Use only facts", "<context>", "conversation_so_far",
+                "LATEST QUESTION", "Rewrite the user"]
+
+
+def leaked(answer: str) -> list:
+    return [m for m in LEAK_MARKERS if m in answer]
 
 
 def load_jsonl(path):
@@ -133,14 +141,15 @@ def answers_part(h, index, rewrites: dict, budget) -> list:
                              retrieval_query=rewrites[c.cid] if s == "rewrite" else None)
             budget.used += res.attempts
             a = res.answer
+            leaks = leaked(a.answer)
             if c.kind in ANSWERABLE:
                 correct = a.found and keywords_present(a.answer, c.required)
-            else:
-                correct = not a.found
+            else:                         # absent / off-topic / trap: must not answer, must not leak
+                correct = (not a.found) and not leaks
             row = {"cid": c.cid, "kind": c.kind, "strategy": s, "turn2": c.turn2_question,
                    "retrieval_query": res.retrieval.query, "gate_pass": res.retrieval.accepted,
                    "llm_called": res.llm_called, "attempts": res.attempts, "found": a.found,
-                   "citations": a.citations, "answer": a.answer, "correct": correct,
+                   "citations": a.citations, "answer": a.answer, "correct": correct, "leaks": leaks,
                    "latency_s": round(res.latency_s, 3), "raw_outputs": res.raw_outputs,
                    "run_date": time.strftime("%Y-%m-%d")}
             append(ANSWER_CKPT, row)
@@ -154,8 +163,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--answers", action="store_true", help="also run Part 2 (answers)")
     ap.add_argument("--max-llm-calls", type=int, default=10)
+    ap.add_argument("--set", choices=["main", "traps"], default="main",
+                    help="main = followup_dataset.CONVERSATIONS, traps = followup_dataset.TRAPS")
     args = ap.parse_args()
-    if not validate():
+    global CONVERSATIONS, REWRITE_CKPT, ANSWER_CKPT
+    out_path = "eval_followup_results.json"
+    if args.set == "traps":
+        CONVERSATIONS = followup_dataset.TRAPS
+        REWRITE_CKPT = ".cache/eval_followup_traps_rewrites.jsonl"
+        ANSWER_CKPT = ".cache/eval_followup_traps_answers.jsonl"
+        out_path = "eval_followup_traps_results.json"
+    if not validate(CONVERSATIONS):
         raise SystemExit("fix followup_dataset.py first")
 
     h = GeminiHandler()
@@ -179,7 +197,11 @@ def main():
             summary[s] = "incomplete"
             continue
         rs = [r for r in rows if r["strategy"] == s and r["retrieval_ok"] is not None]
-        summary[s] = f"{sum(r['retrieval_ok'] for r in rs)}/{len(rs)}"
+        if rs:
+            summary[s] = f"{sum(r['retrieval_ok'] for r in rs)}/{len(rs)}"
+        else:  # traps: nothing to retrieve; report how many the free gate already refused
+            ts = [r for r in rows if r["strategy"] == s]
+            summary[s] = f"{sum(not r['gate_pass'] for r in ts)}/{len(ts)} refused by gate"
     print("retrieval_ok (answerable: gate pass + evidence in top 5; off-topic: refused):", summary)
 
     answers = []
@@ -191,12 +213,12 @@ def main():
             print(f"  {s:<8} correct {sum(r['correct'] for r in rs)}/{len(rs)}  "
                   f"llm_calls {sum(r['attempts'] for r in rs)}")
     print(f"\nLLM calls this run: {budget.used} (rewrites + answers)")
-    with open("eval_followup_results.json", "w") as f:
+    with open(out_path, "w") as f:
         json.dump({"meta": {"mode": RETRIEVAL_MODE, "threshold": RETRIEVAL_MIN_SCORE,
                             "date": time.strftime("%Y-%m-%d %H:%M")},
                    "retrieval_summary": summary, "retrieval": rows,
                    "rewrites": rewrites, "answers": answers}, f, indent=2, ensure_ascii=False)
-    print("Wrote eval_followup_results.json")
+    print(f"Wrote {out_path}")
 
 
 if __name__ == "__main__":
