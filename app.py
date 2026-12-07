@@ -272,6 +272,8 @@ with tab1:
                 st.markdown("---")
                 st.markdown(f"**🤖 Chatbot:** \n\n{ans.answer}")
                 st.caption(f"{sources} · {result.latency_s:.1f}s")
+                if result.retrieval_query:
+                    st.caption(f"Searched as: “{result.retrieval_query}” (rewritten from the chat history)")
                 with st.expander("Retrieved chunks"):
                     for h in result.retrieval.hits:
                         rrf = f" · rrf {h.fused:.5f}" if h.fused is not None else ""

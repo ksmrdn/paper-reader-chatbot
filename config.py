@@ -58,6 +58,13 @@ RRF_C = 60  # common RRF constant, not tuned
 # Tested 2026-12-04/05 (eval_prompt_ab.py, q11, 3 samples each): v2 reported both
 # statements in 0/3, same as v1, so it was not adopted and the regression run was skipped.
 PROMPT_VERSION = "v1"
+
+# Query rewriting for follow-ups: with chat history, one extra LLM call turns
+# "and how long is it?" into a standalone question used for retrieval and the gate.
+# On since 2026-12-07 (eval_followup.py, 6 two-turn conversations): correct 6/6 vs 4/6
+# without it; the off-topic follow-up was still refused by the gate. Cost: +1 LLM call
+# (~0.8 s) for every question that has chat history, including off-topic ones.
+QUERY_REWRITE = True
 # Refuse before calling the LLM if the best chunk scores below this.
 # Calibrated with calibrate_threshold.py (separate from the eval set) for
 # models/gemini-embedding-2 on the IEEE paper, 16 questions:

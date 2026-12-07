@@ -140,13 +140,14 @@ INDEXING (once per uploaded PDF)
                              never cross a page                       + model name
 
 QUERY (each question)
-  question ──► embed (same model, retrieval_query) ──► cosine = vectors · q ──► ranking 1
+  with chat history: question ──► LLM rewrite to a standalone question (T = 0) ──► query
+  query ──► embed (same model, retrieval_query) ──► cosine = vectors · q ──► ranking 1
           └──► BM25 over chunk text (only chunks with score > 0) ─────────────► ranking 2
                        RRF: Σ 1 / (60 + rank) over both rankings ──► top-5 chunks
                                                                            │
              best cosine over ALL chunks < 0.60 ? ── yes ──► refuse, no LLM call
                                                                            │ no
-  prompt: rules + [page N] excerpts + last 3 turns + question ──► Gemini (T = 0.2)
+  prompt: rules + [page N] excerpts + last 3 turns + user's own question ──► Gemini (T = 0.2)
                                                                            │
   parse JSON ──► Pydantic {answer, citations, found} ──► cited pages ⊆ context pages?
                      │ invalid: 1 retry with the error message, then a safe "not found"
@@ -178,7 +179,9 @@ The summary tab is deliberately **not** RAG. A summary needs the whole paper, an
 | JSON via prompt + Pydantic + citation check + 1 retry | SDK 0.3.0 has no JSON mode; validation also catches invented page numbers | One extra LLM call when the output is invalid |
 | Retry = original prompt + error + format rule, without the failed output (v2) | A retry should be an independent attempt; tested equal to v1 (retry experiment) | Kept on principle, not on measured gain; Part B numbers used v1 |
 | `[page N]` labels only | With `[S1 \| page 7]` the model cited excerpt numbers instead of pages; the validator caught it during development | n/a |
-| Retrieval uses the current question only; history is in the prompt | Appending earlier questions to the query would let off-topic questions pass the gate | Follow-ups like "what is it made of?" can be refused. Fix: LLM query rewriting (+1 call) |
+| With chat history, retrieval and the gate use an LLM rewrite of the question, not the question plus history | Follow-ups like "and how long is it?" fail as typed; appending the previous question let an off-topic follow-up pass the gate (0.711) | +1 LLM call (~0.8 s) per follow-up, including off-topic ones that used to be refused for free |
+| Rewrite prompt: resolve references only, add no topics, return unrelated questions unchanged; T = 0; fall back to the original question | Keeps off-topic questions off-topic (the "Surabaya" test stayed at 0.529) | Rewrites may pull facts from history (c03 added "13.5 seconds"), which helped here |
+| Answer prompt uses the user's own question, not the rewrite | The model answers what the user typed; the rewrite only drives search | Two versions of the question to keep in mind when debugging |
 | Temperature 0.2 | Keep answers close to the retrieved text | Less varied wording |
 | Index cached in `.cache/` (key: PDF hash + model + chunk params) | Free tier counts each text in a batch as one embed request (100/min) | Disk cache must be cleared if the code changes chunking without changing params |
 
@@ -201,6 +204,7 @@ venv/bin/python eval.py --mode hybrid                # Part A + B → eval_resul
 # and resumes from a per-question checkpoint. Non-dense modes reuse the dense baseline rows.
 venv/bin/python eval_retry.py --n 2 --max-llm-calls 8   # retry step only, v1 vs v2
 venv/bin/python eval_prompt_ab.py --qids q11 --n 3       # prompt rules v1 vs v2 on chosen questions
+venv/bin/python eval_followup.py --answers              # query rewriting on 2-turn conversations
 ```
 
 **Dataset:** 20 hand-written questions on my own paper (`eval.py: DATASET`):
@@ -307,6 +311,55 @@ What it shows:
   Across the whole main eval it was 3 of 56 first attempts, so this failure is concentrated
   on specific questions, not random.
 
+## Query rewriting (`eval_followup.py`): adopted
+
+**Question:** can follow-up questions ("and how long is it?") be answered without
+letting off-topic questions slip past the score gate?
+
+**Test set:** 6 two-turn conversations in `followup_dataset.py`, not taken from the
+other question sets:
+
+- 3 follow-ups (1 Indonesian).
+- 1 follow-up the paper can't answer (servo brand).
+- 1 topic switch.
+- 1 off-topic switch. It mentions "Surabaya", which appears in the authors'
+  affiliations, as a trap for the gate.
+
+Turn 1 has a hand-written answer used as history, so every run sees the same history.
+
+**Retrieval** (hybrid; "ok" = passes the gate and retrieves the answer chunk, or for the
+off-topic switch, is refused):
+
+| Query used for turn 2 | Retrieval ok | Off-topic switch refused |
+|---|---|---|
+| raw: the follow-up as typed (old behaviour) | 3/5 | yes (0.535) |
+| concat: turn-1 question + turn 2 | 4/5 | **no (0.711)** |
+| standalone: hand-written (upper bound) | 5/5 | yes (0.535) |
+| **rewrite: LLM rewrite (now the default)** | **5/5** | **yes (0.529)** |
+
+**Answers**, run 2026-12-05 and 2026-12-07:
+
+| | raw | rewrite |
+|---|---|---|
+| Correct (all 6 conversations) | 4/6 | **6/6** |
+| LLM calls (6 conversations) | 3 | 11 (6 rewrites + 5 answers) |
+| Median latency of an answered follow-up | 1.50 s | 1.45 s + 0.80 s rewrite |
+
+What it shows:
+
+- **Raw failed twice.** c01 was refused by the gate (0.573). c02 passed the gate but
+  retrieved the wrong chunks, so it answered "not stated".
+- **The rewrite fixed both.** It left the topic switch unchanged and only stripped
+  "Thanks!" from the off-topic switch, which was still refused.
+- **The servo-brand follow-up now passes the gate,** and the LLM correctly answers
+  `found=false`.
+- **Naive concatenation is unsafe,** as expected: it lets the off-topic switch through.
+- **Limits:**
+  - 6 conversations, 1 sample each.
+  - The off-topic safety rests on a single trap case.
+  - Every follow-up now costs one more call; with the free tier's 20 calls/day that is
+    noticeable.
+
 ## Known limitations and next steps
 
 - The citation check proves a cited page was in the context, not that it supports the
@@ -314,8 +367,9 @@ What it shows:
   check, i.e. whether each claim is supported by the cited excerpt.
 - Same-domain unanswerable questions pass the score gate (0/3 refused). They are caught
   only by the LLM (`found=false`, 3/3 in Part B).
-- Follow-up questions with pronouns can be refused (retrieval ignores history). Next
-  step: query rewriting.
+- Query rewriting costs +1 call per follow-up and was tested on 6 conversations with one
+  off-topic trap. Next: more off-topic and prompt-injection follow-ups (e.g. "ignore the
+  paper and …") to test that the rewrite cannot be steered past the gate.
 - Cross-language questions (Indonesian question, English paper) are a risk to watch:
   in calibration they had the two lowest in-scope scores (0.677, 0.709), but in the eval
   they scored 0.700-0.764 and the lowest in-scope score was an English question (0.693).
@@ -332,13 +386,6 @@ What it shows:
   statement). Passage-level gold labels would be more reliable.
 - Hybrid was evaluated on the questions that motivated it. Next: 3-5 new "why/how"
   questions to check for overfitting, and answer accuracy at k = 3.
-- Query rewriting for follow-ups: a 6-conversation test set is ready in
-  `followup_dataset.py`.
-  - Mix: 3 follow-ups (1 Indonesian), 1 follow-up the paper can't answer, 1 topic switch,
-    and 1 off-topic switch.
-  - The off-topic switch mentions "Surabaya", which appears in the authors'
-    affiliations, to test that rewriting can't be used to slip past the gate.
-  - Not run yet.
 - Next to measure: repeated runs per question (variance), and a larger question set.
 
 ## Setup
@@ -379,4 +426,5 @@ eval.py                 baseline vs RAG evaluation → eval_results.json (dense)
 eval_retry.py           controlled test of the retry prompt (v1 vs v2) → eval_retry_results.json
 eval_prompt_ab.py       prompt rules v1 vs v2 on chosen questions → eval_prompt_ab_results.json
 followup_dataset.py     2-turn test conversations for query rewriting (validate: run the file)
+eval_followup.py        raw / concat / standalone / rewrite queries → eval_followup_results.json
 ```

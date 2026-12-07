@@ -30,6 +30,7 @@ from config import (
     GEMINI_MODEL,
     HISTORY_TURNS,
     PROMPT_VERSION,
+    QUERY_REWRITE,
     RETRIEVAL_MODE,
     SUMMARY_MAX_CHARS,
     TEMPERATURE,
@@ -122,6 +123,22 @@ def build_retry_prompt_v1(base_prompt: str, raw: str, error: str) -> str:
     )
 
 
+REWRITE_PROMPT = """Rewrite the user's LATEST question so it can be understood without the conversation.
+
+Rules:
+- Replace pronouns and implicit references ("it", "that", "and the ...?") with what they refer to in the conversation.
+- Do not add topics, facts or keywords that the latest question does not refer to.
+- If the latest question is already self-contained, or is unrelated to the conversation, return it unchanged.
+- Keep the language of the latest question.
+- Return only the rewritten question, nothing else.
+
+<conversation>
+{history}
+</conversation>
+
+LATEST QUESTION: {question}"""
+
+
 # ---------------------------------------------------------------------------
 # Result object (also used by eval.py for tokens / latency)
 # ---------------------------------------------------------------------------
@@ -137,6 +154,8 @@ class AnswerResult:
     raw_outputs: List[str] = field(default_factory=list)
     retrieval: Optional[RetrievalResult] = None
     error: Optional[str] = None
+    retrieval_query: Optional[str] = None  # rewritten query, if rewriting ran
+    rewrite_calls: int = 0                 # extra LLM calls spent on rewriting
 
 
 # ---------------------------------------------------------------------------
@@ -162,6 +181,21 @@ class GeminiHandler:
         # Label carries ONLY the page number: with "[S1 | page 7]" the model
         # cited excerpt numbers (1, 3) instead of pages (observed in testing).
         return "\n\n".join(f"[page {page}]\n{text}" for page, text in blocks)
+
+    def rewrite_query(self, question: str) -> str:
+        """Standalone version of a follow-up question, for retrieval only.
+
+        Temperature 0 (a transformation, not generation). Falls back to the original
+        question on an empty or implausibly long output, so it is never worse than no rewrite.
+        """
+        prompt = REWRITE_PROMPT.format(history=self._history_text(), question=question)
+        raw = self.model.generate_content(
+            prompt, generation_config=genai.types.GenerationConfig(temperature=0.0)
+        ).text
+        out = raw.strip().strip('"').strip()
+        if not out or len(out) > 3 * len(question) + 300:
+            return question
+        return out
 
     def _history_text(self) -> str:
         turns = self.chat_history[-HISTORY_TURNS:]
@@ -250,10 +284,22 @@ Return ONLY one JSON object, no markdown fences, with exactly these keys:
         remember: bool = True,
         mode: str = RETRIEVAL_MODE,
         prompt_version: str = PROMPT_VERSION,
+        rewrite: bool = QUERY_REWRITE,
+        retrieval_query: Optional[str] = None,
     ) -> AnswerResult:
-        """RAG answer. Retrieval uses the current question only (see README)."""
+        """RAG answer.
+
+        Retrieval and the gate use the current question, or (rewrite=True, with history)
+        its standalone rewrite. The answer prompt always uses the user's own question.
+        """
         t0 = time.perf_counter()
-        retrieval = retrieve(index, question, mode=mode)
+        query, rewrite_calls = question, 0
+        if retrieval_query is not None:       # precomputed rewrite (eval reuse), no extra call
+            query = retrieval_query
+        elif rewrite and use_history and self.chat_history:
+            query = self.rewrite_query(question)
+            rewrite_calls = 1
+        retrieval = retrieve(index, query, mode=mode)
         if not retrieval.accepted:
             result = AnswerResult(
                 answer=RagAnswer(answer=REFUSAL_TEXT, found=False),
@@ -264,6 +310,8 @@ Return ONLY one JSON object, no markdown fences, with exactly these keys:
             result = self.answer_with_context(question, blocks, explanation_level, depth, use_history,
                                               prompt_version)
             result.retrieval = retrieval
+        result.retrieval_query = query if query != question else None
+        result.rewrite_calls = rewrite_calls
         result.latency_s = time.perf_counter() - t0
         if remember:
             self._remember(question, result.answer.answer, explanation_level, depth)

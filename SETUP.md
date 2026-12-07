@@ -77,7 +77,9 @@ Open `http://localhost:8501`.
 1. Upload a PDF in the sidebar. It is indexed once; uploading a different PDF resets the chat.
 2. Ask a question in the Chat tab. Each answer shows:
    - its page citations, or "Not found in the paper", or "Refused before calling the LLM";
-   - a "Retrieved chunks" panel with the score of each chunk.
+   - a "Retrieved chunks" panel with the score of each chunk;
+   - for a follow-up question, the rewritten query it searched with ("Searched as: …").
+     Query rewriting costs one extra generation request per follow-up.
 3. The Summary tab sends the whole paper (not retrieval), so it is one generation request.
 
 Uploaded PDFs are written to the system temp folder and deleted after indexing. Nothing is
